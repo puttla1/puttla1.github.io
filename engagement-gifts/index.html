@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gifts">
+<title>Engagement gifts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600&display=swap">
+<style>
+/* The gift register. One bold thing: the kumkum-red cover with a gilt double rule, like a bahi-khata.
+   Below it, a quiet ledger: who gave what on the left, the amount in the right-hand column. */
+:root{
+  --paper:#FAF6F5;--surface:#FFFFFF;--ink:#28181B;--muted:#6F5D60;--line:#E7DBD9;--line-soft:#F1E8E6;--hover:#FCF4F2;
+  --cover:#8C1D24;--cover-ink:#FCF1E8;--cover-muted:#EBC6BC;--gilt:#E6B347;--gilt-dim:rgba(230,179,71,.5);--meter:rgba(252,241,232,.18);
+  --haldi-ink:#875800;--haldi-soft:#FBEED0;--red:#B0232B;--red-soft:#F9E2E1;--leaf:#2D7444;--leaf-soft:#DFF0E3;--grey-soft:#F0EAE9;
+  --focus:#8C1D24;--btn:#8C1D24;--btn-ink:#FFFFFF;
+  --f-display:"Rozha One","Bodoni 72",Didot,Georgia,serif;
+  --f-body:"Hind",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light}
+@media (prefers-color-scheme: dark){:root{
+  --paper:#151012;--surface:#1E1719;--ink:#F3E9E7;--muted:#B6A5A7;--line:#36292C;--line-soft:#2A2022;--hover:#251C1E;
+  --cover:#4E1117;--cover-ink:#FBEFE6;--cover-muted:#D9B1A8;--gilt:#EDBF57;--gilt-dim:rgba(237,191,87,.42);--meter:rgba(251,239,230,.14);
+  --haldi-ink:#F2C766;--haldi-soft:#3A2B0F;--red:#F38A8F;--red-soft:#3E1B1D;--leaf:#80C68F;--leaf-soft:#183322;--grey-soft:#2A2123;
+  --focus:#EDBF57;--btn:#EDBF57;--btn-ink:#241700;
+  color-scheme:dark}}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+body:has(dialog[open]){overflow:hidden}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+[data-show]{display:none}
+body[data-auth="loading"] [data-show="loading"],body[data-auth="out"] [data-show="out"],
+body[data-auth="in"] [data-show="in"],body[data-auth="denied"] [data-show="denied"]{display:block}
+
+/* ---------- Cover ---------- */
+.cover{background:var(--cover);color:var(--cover-ink);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 18px}
+.frame{max-width:860px;margin:6px auto 0;border:1px solid var(--gilt-dim);outline:1px solid var(--gilt-dim);outline-offset:5px;
+  padding:clamp(20px,5vw,44px) clamp(18px,4.5vw,44px) clamp(22px,4vw,34px)}
+.back{color:var(--cover-muted);font-size:15px;text-decoration:none}
+.back:hover{color:var(--cover-ink)}
+.cover :focus-visible{outline-color:var(--gilt)}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(46px,11vw,96px);line-height:.98;letter-spacing:-.005em;margin:14px 0 0}
+.place{color:var(--cover-muted);margin:10px 0 0;font-size:17px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:30px 0 0;padding:18px 0 0;border-top:1px solid var(--gilt-dim)}
+.tally dt{color:var(--cover-muted);font-size:14px;line-height:1.25}
+.tally dd{margin:6px 0 0;font-size:15px;color:var(--cover-muted);font-variant-numeric:tabular-nums}
+.tally .big{font-family:var(--f-display);font-size:clamp(30px,6vw,44px);line-height:1;color:var(--cover-ink);margin-right:4px}
+.meter{display:block;height:3px;border-radius:2px;background:var(--meter);margin-top:10px;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--gilt);border-radius:2px;transition:width .35s ease}
+.purse{margin:16px 0 0;color:var(--cover-muted);font-size:15px;min-height:1.45em}
+.purse strong{color:var(--cover-ink);font-weight:600}
+
+/* ---------- Gate panels ---------- */
+.panel{max-width:860px;margin:0 auto;padding:36px 20px 72px}
+.panel p{color:var(--muted);max-width:56ch}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-block;text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px 7px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.small{padding:5px 12px 4px;font-size:14px}
+.btn.danger{color:var(--red);border-color:transparent;background:none;padding-left:4px}
+.btn.danger:hover{border-color:var(--red-soft)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.linkish{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+.linkish:hover{color:var(--ink)}
+
+/* ---------- Toolbar ---------- */
+main{max-width:860px;margin:0 auto;padding:0 16px 80px}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--paper);margin:0 -16px;padding:14px 16px 10px;display:flex;gap:10px;align-items:center}
+.search{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px 7px;font-size:16px}
+.search:focus{outline:none;border-color:var(--focus)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px 4px;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted)}
+.chip b{font-weight:600;color:var(--ink);margin-left:4px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip[aria-pressed="true"] b{color:var(--surface)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 14px;font-size:14px;color:var(--muted)}
+.opts label{display:inline-flex;align-items:center;gap:6px}
+.opts select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 8px;font-size:14px;color:var(--ink)}
+.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:0 0 8px}
+.err{color:var(--red);font-size:15px;margin:0 0 8px}
+.err:empty{display:none}
+
+/* ---------- The register ---------- */
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gift{display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"th main amt" "th main act";column-gap:16px;padding:16px;border-top:1px solid var(--line-soft);cursor:pointer}
+.gift:first-child{border-top:0}
+@media (hover:hover){.gift:hover{background:var(--hover)}}
+.thumb{grid-area:th;width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--haldi-soft);display:grid;place-items:center;position:relative;border:0;padding:0}
+button.thumb{cursor:zoom-in}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .n{position:absolute;right:4px;bottom:4px;background:rgba(20,8,10,.68);color:#fff;font-size:12px;font-weight:600;line-height:1;border-radius:999px;padding:4px 7px 3px}
+.initial{font-family:var(--f-display);font-size:32px;line-height:1;color:var(--haldi-ink);padding-top:4px}
+.g-main{grid-area:main;min-width:0}
+.g-name{all:unset;cursor:pointer;font-family:var(--f-display);font-size:23px;line-height:1.15;overflow-wrap:anywhere}
+@media (hover:hover){.g-name:hover{color:var(--red)}}
+.g-name:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.g-meta{color:var(--muted);font-size:15px;margin-top:1px}
+.g-gift{margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
+.addr{font-size:14px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.addr.missing{color:var(--red)}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.stamp{font-size:13.5px;font-weight:500;border-radius:999px;padding:3px 10px 2px;line-height:1.35;white-space:nowrap}
+.st-todo{box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.st-late{background:var(--red-soft);color:var(--red)}
+.st-mid{background:var(--haldi-soft);color:var(--haldi-ink)}
+.st-done{background:var(--leaf-soft);color:var(--leaf)}
+.st-skip{background:var(--grey-soft);color:var(--muted)}
+.writer{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--surface);padding-top:1px}
+.g-amt{grid-area:amt;text-align:right;min-width:4.5em}
+.g-amt b{display:block;font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.g-amt span{display:block;font-size:13.5px;color:var(--muted)}
+.g-amt span.todep{color:var(--haldi-ink);font-weight:500}
+.g-act{grid-area:act;align-self:end;justify-self:end;margin-top:10px}
+.empty{padding:36px 20px;color:var(--muted)}
+.empty p{margin:0 0 14px;max-width:48ch}
+.foot{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;color:var(--muted);font-size:14px}
+
+@media (max-width:620px){
+  main{padding:0 12px 80px}
+  .chips{margin:0 -12px;padding:2px 12px 4px}
+  .toolbar{margin:0 -12px;padding:12px 12px 10px}
+  .gift{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"th main amt" "th act act";column-gap:12px;padding:14px 12px}
+  .thumb{width:56px;height:56px}
+  .initial{font-size:26px}
+  .g-name{font-size:21px}
+  .g-amt b{font-size:21px}
+  .g-act{justify-self:start}
+  .gift.noamt{grid-template-areas:"th main main" "th act act"}
+  .tally{gap:12px}
+  .tally dt{font-size:13px}
+}
+
+/* ---------- Editor ---------- */
+dialog{color:var(--ink)}
+dialog::backdrop{background:rgba(30,8,12,.5)}
+dialog.ed{padding:0;border:0;margin:0 0 0 auto;inset:0;width:min(560px,100%);height:100%;max-width:100%;max-height:none;background:var(--surface);box-shadow:-16px 0 48px rgba(40,10,15,.28)}
+dialog.ed[open]{display:flex;animation:slidein .22s ease}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.ed form{display:flex;flex-direction:column;width:100%;height:100%}
+.ed-head{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 10px;border-bottom:1px solid var(--line)}
+.ed-head h2{flex:1;font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.1;margin:0}
+.x{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;font-size:26px;line-height:1;color:var(--muted)}
+.x:hover{background:var(--hover);color:var(--ink)}
+.x:focus-visible{outline:2px solid var(--focus)}
+.ed-body{flex:1;overflow:auto;padding:4px 18px 28px;overscroll-behavior:contain}
+.ed-body h3{font-family:var(--f-display);font-weight:400;font-size:21px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.ed-body section:first-child h3{border-top:0;padding-top:4px;margin-top:12px}
+.field{margin:0 0 12px;min-width:0}
+.field > label,.lbl,fieldset.seg legend{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:0 0 4px;padding:0}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:9px 11px 8px;font-size:16px;line-height:1.4}
+.field textarea{resize:vertical;min-height:4.4em;field-sizing:content;max-height:50vh}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 2px var(--red-soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) 72px 108px;gap:10px}
+@media (max-width:420px){.row3{grid-template-columns:minmax(0,1fr) 64px 96px;gap:8px}}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 0}
+.form-err{color:var(--red);font-size:15px;margin:0 0 10px}
+.form-err:empty{display:none}
+fieldset.seg{border:0;padding:0;margin:0 0 14px;min-width:0}
+.segs{display:flex;flex-wrap:wrap;gap:6px}
+.segs label{position:relative;display:block}
+.segs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.segs span{display:block;border:1px solid var(--line);border-radius:999px;padding:7px 14px 6px;font-size:15px;font-weight:500;background:var(--paper);line-height:1.25}
+.segs input:checked + span{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.segs input:focus-visible + span{outline:2px solid var(--focus);outline-offset:2px}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:15px;margin:0 0 12px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--cover);margin:0}
+.photos{display:flex;flex-wrap:wrap;gap:8px}
+.tile{position:relative;width:88px;height:88px;border-radius:10px;overflow:hidden;background:var(--grey-soft)}
+.tile > button.open{all:unset;cursor:zoom-in;display:block;width:100%;height:100%}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .rm{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(20,8,10,.72);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.tile.add{display:grid;place-items:center;border:1.5px dashed var(--line);background:none;cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;text-align:center;line-height:1.2;padding:6px}
+.tile.add:hover{border-color:var(--muted);color:var(--ink)}
+.tile.busy{display:grid;place-items:center;font-size:13px;color:var(--muted);text-align:center;padding:6px}
+.draft{background:var(--paper);border:1px solid var(--line-soft);border-radius:12px;padding:12px;margin:4px 0 12px}
+.draft .field{margin-bottom:8px}
+.draft textarea{background:var(--surface)}
+.draft-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ed-foot{border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:8px;align-items:center}
+.ed-foot .grow{flex:1}
+.ed-meta{font-size:13.5px;color:var(--muted);margin:16px 0 0}
+
+/* ---------- Photo viewer ---------- */
+dialog.lb{padding:0;border:0;margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:#140A0C;color:#fff}
+dialog.lb[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.lb-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px 18px}
+.lb-top p{flex:1;margin:0;font-size:15px;color:#E9D6D2}
+.lb .x{color:#fff}
+.lb .x:hover{background:rgba(255,255,255,.12)}
+.lb-stage{display:grid;place-items:center;min-height:0;padding:0 12px}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb-nav{display:flex;justify-content:center;gap:12px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.lb-nav button{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:999px;padding:8px 18px 7px;cursor:pointer;font-weight:600}
+.lb-nav button:hover{background:rgba(255,255,255,.1)}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);margin:0 auto;width:max-content;z-index:60;background:var(--ink);color:var(--surface);
+  border-radius:12px;padding:10px 10px 9px 16px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px rgba(30,8,12,.3);font-size:15px}
+.toast button{background:none;border:0;color:var(--gilt);font-weight:600;cursor:pointer;padding:4px 8px}
+@media (prefers-color-scheme: dark){.toast button{color:var(--cover)}}
+
+@media (prefers-reduced-motion:reduce){dialog.ed[open]{animation:none}.meter b{transition:none}}
+</style>
+<link rel="icon" href="/icons/gift.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/gift-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/gift-180.png">
+</head>
+<body data-auth="loading">
+
+<header class="cover">
+  <div class="frame">
+    <a class="back" href="/">Puneeth &amp; Alaina</a>
+    <h1>Engagement gifts</h1>
+    <p class="place">Rajdhani Mandir, Chantilly. Saturday, November 28, 2026.</p>
+    <div data-show="in">
+      <dl class="tally">
+        <div><dt>Gifts</dt><dd><span class="big" id="tGifts">0</span></dd></div>
+        <div><dt>Thank-you emails</dt><dd><span class="big" id="tEmail">0</span><span id="tEmailOf">of 0</span><i class="meter"><b id="mEmail"></b></i></dd></div>
+        <div><dt>Cards mailed</dt><dd><span class="big" id="tCard">0</span><span id="tCardOf">of 0</span><i class="meter"><b id="mCard"></b></i></dd></div>
+      </dl>
+      <p class="purse" id="purse"></p>
+    </div>
+  </div>
+</header>
+
+<div data-show="loading"><div class="panel"><p>Loading…</p></div></div>
+
+<div data-show="out"><div class="panel">
+  <p>Who gave what, and where we are on thank-yous. Sign in with the Google account you use for the rest of the site.</p>
+  <button class="btn primary js-signin" type="button">Sign in with Google</button>
+</div></div>
+
+<div data-show="denied"><div class="panel">
+  <p><span class="who"></span> doesn’t have access to the gift list.</p>
+  <button class="btn js-signout" type="button">Use a different account</button>
+</div></div>
+
+<main data-show="in">
+  <div class="toolbar">
+    <button class="btn primary" type="button" id="addBtn">Add a gift</button>
+    <label class="sr" for="q">Search gifts</label>
+    <input class="search" id="q" type="search" placeholder="Search names, gifts, notes" autocomplete="off">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Show"></div>
+  <div class="opts">
+    <label>Side <select id="fSide">
+      <option value="">Everyone</option><option value="P">Puneeth’s family</option><option value="A">Alaina’s family</option><option value="F">Friends</option><option value="-">Not set</option>
+    </select></label>
+    <label>Writing <select id="fBy">
+      <option value="">Either of us</option><option value="P">Puneeth</option><option value="A">Alaina</option><option value="-">Not assigned</option>
+    </select></label>
+    <label>Sort <select id="fSort">
+      <option value="new">Newest first</option><option value="due">Due soonest</option><option value="name">Name</option>
+    </select></label>
+  </div>
+  <div class="status"><span id="showing" aria-live="polite"></span><span id="saving" aria-live="polite"></span></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="list" id="list"></div>
+  <div class="foot">
+    <button class="linkish" type="button" id="csvBtn">Download as a spreadsheet (CSV)</button>
+    <span>Emails are due a week after a gift arrives, cards within a month.</span>
+  </div>
+</main>
+
+<dialog class="ed" id="ed" aria-labelledby="edTitle">
+<form id="edForm" novalidate autocomplete="off">
+  <div class="ed-head">
+    <h2 id="edTitle">Add a gift</h2>
+    <button type="button" class="x" id="edClose" aria-label="Close">×</button>
+  </div>
+  <div class="ed-body" id="edBody">
+    <p class="form-err" id="formErr" role="alert"></p>
+    <section>
+      <h3>From</h3>
+      <div class="field"><label for="f-from">Person or family</label><input id="f-from" name="from" required placeholder="The Reddy family"></div>
+      <fieldset class="seg"><legend>Side</legend><div class="segs">
+        <label><input type="radio" name="side" value="P"><span>Puneeth’s family</span></label>
+        <label><input type="radio" name="side" value="A"><span>Alaina’s family</span></label>
+        <label><input type="radio" name="side" value="F"><span>Friends</span></label>
+      </div></fieldset>
+      <div class="field"><label for="f-rel">How we know them</label><input id="f-rel" name="rel" placeholder="Dad’s cousin"></div>
+    </section>
+
+    <section>
+      <h3>The gift</h3>
+      <fieldset class="seg"><legend>Type</legend><div class="segs">
+        <label><input type="radio" name="kind" value="gift"><span>Gift</span></label>
+        <label><input type="radio" name="kind" value="cash"><span>Cash</span></label>
+        <label><input type="radio" name="kind" value="check"><span>Check</span></label>
+        <label><input type="radio" name="kind" value="card"><span>Gift card</span></label>
+      </div></fieldset>
+      <div class="row2">
+        <div class="field" id="amtField"><label for="f-amt">Amount</label><input id="f-amt" name="amt" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="f-recv">Received</label><input id="f-recv" name="recv" type="date"></div>
+      </div>
+      <label class="check" id="depField"><input type="checkbox" name="dep" id="f-dep"> Deposited</label>
+      <div class="field"><label for="f-gift">What they gave</label><textarea id="f-gift" name="gift" rows="2" placeholder="Silver diya set and a handwritten card"></textarea></div>
+      <div class="field">
+        <span class="lbl" id="photosLbl">Photos</span>
+        <div class="photos" id="photos" role="group" aria-labelledby="photosLbl"></div>
+        <input type="file" id="f-file" accept="image/*" multiple hidden>
+        <p class="hint" id="photoHint">Up to 6. One of the gift and one of their card helps when writing thank-yous.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Contact and address</h3>
+      <div class="row2">
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel"></div>
+      </div>
+      <div class="field"><label for="f-env">Name on the envelope</label><input id="f-env" name="env" placeholder="Leave blank to use the name above"></div>
+      <div class="field"><label for="f-a1">Street address</label><input id="f-a1" name="a1" autocomplete="off"></div>
+      <div class="field"><label for="f-a2">Apt, suite or unit</label><input id="f-a2" name="a2"></div>
+      <div class="row3">
+        <div class="field"><label for="f-city">City</label><input id="f-city" name="city"></div>
+        <div class="field"><label for="f-st">State</label><input id="f-st" name="st" autocapitalize="characters"></div>
+        <div class="field"><label for="f-zip">ZIP</label><input id="f-zip" name="zip" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label for="f-country">Country</label><input id="f-country" name="country" placeholder="Leave blank for the US"></div>
+    </section>
+
+    <section>
+      <h3>Thank-yous</h3>
+      <fieldset class="seg"><legend>Who’s writing</legend><div class="segs">
+        <label><input type="radio" name="by" value=""><span>Either of us</span></label>
+        <label><input type="radio" name="by" value="P"><span>Puneeth</span></label>
+        <label><input type="radio" name="by" value="A"><span>Alaina</span></label>
+      </div></fieldset>
+      <fieldset class="seg"><legend>Thank-you email</legend><div class="segs">
+        <label><input type="radio" name="em" value="todo"><span>To send</span></label>
+        <label><input type="radio" name="em" value="sent"><span>Sent</span></label>
+        <label><input type="radio" name="em" value="other"><span>Thanked another way</span></label>
+      </div></fieldset>
+      <div class="field" id="emAtField"><label for="f-emAt">Sent on</label><input id="f-emAt" name="emAt" type="date"></div>
+      <fieldset class="seg"><legend>Card</legend><div class="segs">
+        <label><input type="radio" name="cd" value="todo"><span>To write</span></label>
+        <label><input type="radio" name="cd" value="written"><span>Written</span></label>
+        <label><input type="radio" name="cd" value="mailed"><span>Mailed</span></label>
+        <label><input type="radio" name="cd" value="skip"><span>Not needed</span></label>
+      </div></fieldset>
+      <div class="field" id="cdAtField"><label for="f-cdAt">Mailed on</label><input id="f-cdAt" name="cdAt" type="date"></div>
+
+      <div class="draft">
+        <div class="field"><label for="f-draft">Thank-you message</label><textarea id="f-draft" rows="8"></textarea></div>
+        <div class="draft-acts">
+          <a class="btn small" id="gmailBtn" target="_blank" rel="noopener">Open in Gmail</a>
+          <a class="btn small" id="mailBtn">Other mail app</a>
+          <button class="btn small" type="button" id="copyBtn">Copy</button>
+          <button class="linkish" type="button" id="resetDraft">Start over</button>
+        </div>
+        <p class="hint" id="draftHint">A starting point for the email or the card. It isn’t saved. Once the email is sent, set it to Sent above.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Notes</h3>
+      <div class="field"><label class="sr" for="f-notes">Notes</label><textarea id="f-notes" name="notes" rows="3" placeholder="Anything to remember for the card, or for later"></textarea></div>
+      <p class="ed-meta" id="edMeta"></p>
+    </section>
+  </div>
+  <div class="ed-foot">
+    <button type="button" class="btn danger" id="edDelete">Delete gift</button>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="edCancel">Cancel</button>
+    <button type="submit" class="btn primary" id="edSave">Add gift</button>
+  </div>
+</form>
+</dialog>
+
+<dialog class="lb" id="lb" aria-label="Photo">
+  <div class="lb-top"><p id="lbCap"></p><button type="button" class="x" id="lbClose" aria-label="Close photo">×</button></div>
+  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <div class="lb-nav" id="lbNav"><button type="button" id="lbPrev">Previous</button><button type="button" id="lbNext">Next</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
+
+<script type="module">
+import { db, collection, doc, getDoc, onSnapshot, updateDoc, writeBatch, serverTimestamp,
+  startGate, denied, isDenied } from '/shared/firebase.js';
+
+var COLL = 'engagementGifts';
+var PHOTOS = 'engagementGiftPhotos';   // one doc per full-size photo; the gift doc only keeps small thumbnails
+var CEREMONY = '2026-11-28';
+var EMAIL_DAYS = 7, CARD_DAYS = 30, MAX_PHOTOS = 6;
+
+var PEOPLE = { 'puneeth.uttla@gmail.com': 'Puneeth', 'alaina.milam@gmail.com': 'Alaina' };
+var SIDES = { P: 'Puneeth’s family', A: 'Alaina’s family', F: 'Friends' };
+var WRITERS = { P: 'Puneeth', A: 'Alaina' };
+var KINDS = { gift: 'Gift', cash: 'Cash', check: 'Check', card: 'Gift card' };
+var EM = { todo: 'To send', sent: 'Sent', other: 'Thanked another way' };
+var CD = { todo: 'To write', written: 'Written', mailed: 'Mailed', skip: 'Not needed' };
+var FIELDS = ['from', 'side', 'rel', 'kind', 'amt', 'recv', 'dep', 'gift', 'email', 'phone', 'env', 'a1', 'a2', 'city', 'st', 'zip', 'country',
+  'by', 'em', 'emAt', 'cd', 'cdAt', 'notes'];
+
+var FILTERS = [
+  { k: 'all', label: 'All', test: function () { return true; }, always: true },
+  { k: 'email', label: 'Email to send', test: function (g) { return g.em === 'todo'; }, always: true },
+  { k: 'write', label: 'Card to write', test: function (g) { return g.cd === 'todo'; }, always: true },
+  { k: 'mail', label: 'Card to mail', test: function (g) { return g.cd === 'written'; }, always: true },
+  { k: 'addr', label: 'Needs an address', test: function (g) { return (g.cd === 'todo' || g.cd === 'written') && !hasAddr(g); } },
+  { k: 'deposit', label: 'To deposit', test: function (g) { return isMoney(g) && !g.dep; } },
+  { k: 'done', label: 'All thanked', test: function (g) { return g.em !== 'todo' && (g.cd === 'mailed' || g.cd === 'skip'); }, always: true }
+];
+
+/* ---------- state ---------- */
+var gifts = [];
+var me = '';
+var unsub = null;
+var view = { f: 'all', q: '', side: '', by: '', sort: loadPref('eg-sort', 'new') };
+var ed = null;            // the gift open in the editor
+var fullCache = {};       // photo id -> full-size data URL
+var pending = 0, heavy = 0;
+
+/* ---------- helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function loadPref(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+function savePref(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function pad(n) { return String(n).padStart(2, '0'); }
+function isoOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayISO() { return isoOf(new Date()); }
+function parseISO(s) { if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(s, n) { var d = parseISO(s); if (!d) return ''; d.setDate(d.getDate() + n); return isoOf(d); }
+function fmtDay(s) {
+  var d = parseISO(s); if (!d) return '';
+  var o = { month: 'short', day: 'numeric' };
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleDateString('en-US', o);
+}
+function money(n) {
+  var cents = Math.round(n * 100) % 100 !== 0;
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+}
+function parseAmt(s) { s = String(s || '').replace(/[$,\s]/g, ''); if (!s) return null; var n = Number(s); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; }
+function nameFor(email) { if (!email) return ''; return PEOPLE[email] || email.split('@')[0]; }
+function isMoney(g) { return g.kind === 'cash' || g.kind === 'check'; }
+function hasAddr(g) { return !!(g.a1 && (g.city || g.zip)); }
+function addrLine(g) {
+  var cityLine = [g.city, [g.st, g.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return [g.a1, g.a2, cityLine, g.country].filter(Boolean).join(', ');
+}
+function emailDue(g) { return addDays(g.recv || CEREMONY, EMAIL_DAYS); }
+function cardDue(g) { return addDays(g.recv || CEREMONY, CARD_DAYS); }
+function defaultRecv() { var t = todayISO(); return t <= addDays(CEREMONY, 7) ? CEREMONY : t; }
+function sortName(s) { return (s || '').replace(/^the\s+/i, '').toLowerCase(); }
+function initialOf(s) { var m = sortName(s).match(/[a-z0-9]/i); return m ? m[0].toUpperCase() : '?'; }
+function tsDate(ts) { return ts && ts.toDate ? ts.toDate() : null; }
+function ago(ts) {
+  var d = tsDate(ts); if (!d) return '';
+  var s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' hr ago';
+  return 'on ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+function norm(d) {
+  var g = Object.assign({ from: '', side: '', rel: '', kind: 'gift', amt: null, recv: '', dep: false, gift: '', email: '', phone: '', env: '',
+    a1: '', a2: '', city: '', st: '', zip: '', country: '', by: '', em: 'todo', emAt: '', cd: 'todo', cdAt: '', notes: '' }, d || {});
+  g.photos = Array.isArray(g.photos) ? g.photos : [];
+  return g;
+}
+
+function report(err) {
+  if (isDenied(err)) { denied(); return; }
+  console.error(err);
+  $('err').textContent = 'That change didn’t save. Check your connection and try again.';
+}
+
+/* Writes show up on screen right away; this only reports when the shared copy is still catching up. */
+function track(p, isHeavy) {
+  pending++; if (isHeavy) heavy++;
+  $('err').textContent = '';
+  setTimeout(showSaving, 900);
+  p.catch(report).finally(function () { pending--; if (isHeavy) heavy--; showSaving(); });
+}
+function showSaving() {
+  var s = '';
+  if (pending > 0) s = !navigator.onLine ? 'Offline. Saved on this device; it syncs when you’re back online.' : heavy > 0 ? 'Uploading photos…' : 'Saving…';
+  $('saving').textContent = s;
+}
+window.addEventListener('online', showSaving);
+window.addEventListener('offline', showSaving);
+
+var toastTimer = null, toastUndo = null;
+function toast(msg, undo) {
+  $('toastMsg').textContent = msg;
+  toastUndo = undo || null;
+  $('toastUndo').hidden = !undo;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { $('toast').hidden = true; toastUndo = null; }, undo ? 7000 : 3500);
+}
+$('toastUndo').addEventListener('click', function () { if (toastUndo) toastUndo(); toastUndo = null; $('toast').hidden = true; });
+
+/* ---------- status stamps ---------- */
+function emailStamp(g, t) {
+  if (g.em === 'sent') return ['st-done', g.emAt ? 'Emailed ' + fmtDay(g.emAt) : 'Emailed'];
+  if (g.em === 'other') return ['st-done', 'Thanked another way'];
+  var due = emailDue(g);
+  return due < t ? ['st-late', 'Email overdue (due ' + fmtDay(due) + ')'] : ['st-todo', 'Email by ' + fmtDay(due)];
+}
+function cardStamp(g, t) {
+  if (g.cd === 'mailed') return ['st-done', g.cdAt ? 'Card mailed ' + fmtDay(g.cdAt) : 'Card mailed'];
+  if (g.cd === 'skip') return ['st-skip', 'No card needed'];
+  var due = cardDue(g);
+  if (g.cd === 'written') return [due < t ? 'st-late' : 'st-mid', 'Card written, not mailed'];
+  return due < t ? ['st-late', 'Card overdue (due ' + fmtDay(due) + ')'] : ['st-todo', 'Card by ' + fmtDay(due)];
+}
+function nextDue(g) {
+  if (g.em === 'todo') return emailDue(g);
+  if (g.cd === 'todo' || g.cd === 'written') return cardDue(g);
+  return '9999-12-31';
+}
+function nextAction(g) {
+  var t = todayISO();
+  if (g.em === 'todo') return { label: 'Mark email sent', done: 'Email marked sent', ch: { em: 'sent', emAt: t } };
+  if (g.cd === 'todo') return { label: 'Mark card written', done: 'Card marked written', ch: { cd: 'written' } };
+  if (g.cd === 'written') return { label: 'Mark card mailed', done: 'Card marked mailed', ch: { cd: 'mailed', cdAt: t } };
+  return null;
+}
+function quick(g, a) {
+  var prev = {};
+  Object.keys(a.ch).forEach(function (k) { prev[k] = g[k]; });
+  var ref = doc(db, COLL, g.id);
+  track(updateDoc(ref, Object.assign({}, a.ch, { updatedAt: serverTimestamp(), updatedBy: me })));
+  toast(a.done + ' for ' + (g.from || 'this gift') + '.', function () {
+    track(updateDoc(ref, Object.assign({}, prev, { updatedAt: serverTimestamp(), updatedBy: me })));
+  });
+}
+
+/* ---------- render ---------- */
+function renderHero() {
+  var n = gifts.length;
+  var emDone = gifts.filter(function (g) { return g.em !== 'todo'; }).length;
+  var need = gifts.filter(function (g) { return g.cd !== 'skip'; }).length;
+  var mailed = gifts.filter(function (g) { return g.cd === 'mailed'; }).length;
+  $('tGifts').textContent = n;
+  $('tEmail').textContent = emDone; $('tEmailOf').textContent = 'of ' + n;
+  $('tCard').textContent = mailed; $('tCardOf').textContent = 'of ' + need;
+  $('mEmail').style.width = (n ? emDone / n * 100 : 0) + '%';
+  $('mCard').style.width = (need ? mailed / need * 100 : 0) + '%';
+
+  var total = 0, priced = 0;
+  gifts.forEach(function (g) { if (g.kind !== 'gift' && g.amt != null) { total += g.amt; priced++; } });
+  var toDep = gifts.filter(function (g) { return isMoney(g) && !g.dep; }).length;
+  var p = $('purse'); p.replaceChildren();
+  if (priced) {
+    p.append(el('strong', null, money(total)), document.createTextNode(' in cash, checks and gift cards'));
+    p.append(document.createTextNode(toDep ? '. ' + toDep + ' still to deposit.' : '.'));
+  }
+}
+
+function counts() {
+  var c = {};
+  FILTERS.forEach(function (f) { c[f.k] = 0; });
+  gifts.forEach(function (g) { if (!passesSecondary(g)) return; FILTERS.forEach(function (f) { if (f.test(g)) c[f.k]++; }); });
+  return c;
+}
+function renderChips() {
+  var c = counts(), box = $('chips');
+  box.replaceChildren();
+  FILTERS.forEach(function (f) {
+    if (!f.always && !c[f.k] && view.f !== f.k) return;
+    var b = el('button', 'chip', f.label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(view.f === f.k));
+    b.append(el('b', null, String(c[f.k])));
+    b.addEventListener('click', function () { view.f = f.k; renderChips(); renderList(); });
+    box.append(b);
+  });
+}
+
+function passesSecondary(g) {
+  if (view.side) { if (view.side === '-' ? g.side : g.side !== view.side) return false; }
+  if (view.by) { if (view.by === '-' ? g.by : g.by !== view.by) return false; }
+  if (view.q) {
+    var hay = [g.from, g.env, g.rel, g.gift, g.notes, g.email, g.city, g.st, SIDES[g.side]].join(' ').toLowerCase();
+    var words = view.q.toLowerCase().split(/\s+/).filter(Boolean);
+    for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
+  }
+  return true;
+}
+function sorter(a, b) {
+  if (view.sort === 'name') return sortName(a.from).localeCompare(sortName(b.from));
+  if (view.sort === 'due') return nextDue(a).localeCompare(nextDue(b)) || sortName(a.from).localeCompare(sortName(b.from));
+  var ta = tsDate(a.createdAt), tb = tsDate(b.createdAt);
+  return (tb ? tb.getTime() : Infinity) - (ta ? ta.getTime() : Infinity) || sortName(a.from).localeCompare(sortName(b.from));
+}
+
+function renderList() {
+  var list = $('list'), t = todayISO();
+  var f = FILTERS.find(function (x) { return x.k === view.f; }) || FILTERS[0];
+  var shown = gifts.filter(function (g) { return passesSecondary(g) && f.test(g); }).sort(sorter);
+  list.replaceChildren();
+  $('showing').textContent = shown.length === gifts.length ? gifts.length + (gifts.length === 1 ? ' gift' : ' gifts') : 'Showing ' + shown.length + ' of ' + gifts.length;
+  if (!gifts.length) {
+    var e = el('div', 'empty');
+    e.append(el('p', null, 'No gifts logged yet. Add each one as you open it: who it’s from, what it is, and a photo.'));
+    var b = el('button', 'btn primary', 'Add the first gift'); b.type = 'button';
+    b.addEventListener('click', function () { openEditor(null); });
+    e.append(b); list.append(e);
+    return;
+  }
+  if (!shown.length) {
+    var e2 = el('div', 'empty');
+    e2.append(el('p', null, view.f === 'done' && !view.q ? 'Nothing fully thanked yet.' : 'No gifts match. Try another filter, or clear the search.'));
+    list.append(e2);
+    return;
+  }
+  shown.forEach(function (g) { list.append(row(g, t)); });
+}
+
+function row(g, t) {
+  var a = el('article', g.kind === 'gift' ? 'gift noamt' : 'gift');
+  a.addEventListener('click', function () { openEditor(g.id); });
+
+  var th;
+  if (g.photos.length) {
+    th = el('button', 'thumb'); th.type = 'button';
+    th.setAttribute('aria-label', 'See ' + (g.photos.length === 1 ? 'the photo' : 'all ' + g.photos.length + ' photos') + ' from ' + (g.from || 'this gift'));
+    var img = el('img'); img.alt = ''; img.src = g.photos[0].t; img.loading = 'lazy'; img.decoding = 'async';
+    th.append(img);
+    if (g.photos.length > 1) th.append(el('span', 'n', String(g.photos.length)));
+    th.addEventListener('click', function (e) { e.stopPropagation(); openViewer(g.photos.map(function (p) { return { id: p.id, t: p.t }; }), 0, g.from); });
+  } else {
+    th = el('div', 'thumb'); th.setAttribute('aria-hidden', 'true');
+    th.append(el('span', 'initial', initialOf(g.from)));
+  }
+  a.append(th);
+
+  var m = el('div', 'g-main');
+  var nm = el('button', 'g-name', g.from || 'No name yet'); nm.type = 'button';
+  nm.addEventListener('click', function (e) { e.stopPropagation(); openEditor(g.id); });
+  m.append(nm);
+  var meta = [SIDES[g.side], g.rel].filter(Boolean).join(', ');
+  if (meta) m.append(el('div', 'g-meta', meta));
+  if (g.gift) m.append(el('div', 'g-gift', g.gift));
+  if (g.cd === 'todo' || g.cd === 'written') {
+    if (hasAddr(g)) m.append(el('div', 'addr', addrLine(g)));
+    else m.append(el('div', 'addr missing', 'No mailing address yet'));
+  }
+  var st = el('div', 'stamps');
+  if (g.by) { var w = el('span', 'writer', g.by); w.title = WRITERS[g.by] + ' is writing this one'; w.setAttribute('aria-label', WRITERS[g.by] + ' is writing this one'); w.setAttribute('role', 'img'); st.append(w); }
+  [emailStamp(g, t), cardStamp(g, t)].forEach(function (s) { st.append(el('span', 'stamp ' + s[0], s[1])); });
+  m.append(st);
+  a.append(m);
+
+  if (g.kind !== 'gift') {
+    var amt = el('div', 'g-amt');
+    if (g.amt != null) amt.append(el('b', null, money(g.amt)));
+    amt.append(el('span', null, KINDS[g.kind]));
+    if (isMoney(g)) amt.append(el('span', g.dep ? '' : 'todep', g.dep ? 'Deposited' : 'To deposit'));
+    a.append(amt);
+  }
+
+  var act = el('div', 'g-act'), na = nextAction(g);
+  if (na) {
+    var b = el('button', 'btn small', na.label); b.type = 'button';
+    b.addEventListener('click', function (e) { e.stopPropagation(); quick(g, na); });
+    act.append(b);
+  }
+  a.append(act);
+  return a;
+}
+
+function renderAll() { renderHero(); renderChips(); renderList(); }
+
+/* ---------- toolbar ---------- */
+$('addBtn').addEventListener('click', function () { openEditor(null); });
+$('q').addEventListener('input', function (e) { view.q = e.target.value.trim(); renderChips(); renderList(); });
+$('fSide').addEventListener('change', function (e) { view.side = e.target.value; renderChips(); renderList(); });
+$('fBy').addEventListener('change', function (e) { view.by = e.target.value; renderChips(); renderList(); });
+$('fSort').value = view.sort;
+$('fSort').addEventListener('change', function (e) { view.sort = e.target.value; savePref('eg-sort', view.sort); renderList(); });
+
+/* ---------- editor ---------- */
+var edDlg = $('ed'), form = $('edForm');
+function fval(name) { var f = form.elements.namedItem(name); return f ? String(f.value || '').trim() : ''; }
+function setVal(name, v) { var f = form.elements.namedItem(name); if (f) f.value = v == null ? '' : String(v); }
+
+function readForm() {
+  var kind = fval('kind') || 'gift', em = fval('em') || 'todo', cd = fval('cd') || 'todo';
+  return {
+    from: fval('from'), side: fval('side'), rel: fval('rel'), kind: kind,
+    amt: kind === 'gift' ? null : parseAmt(fval('amt')), recv: fval('recv'),
+    dep: (kind === 'cash' || kind === 'check') && $('f-dep').checked,
+    gift: fval('gift'), email: fval('email'), phone: fval('phone'), env: fval('env'),
+    a1: fval('a1'), a2: fval('a2'), city: fval('city'), st: fval('st'), zip: fval('zip'), country: fval('country'),
+    by: fval('by'), em: em, emAt: em === 'sent' ? fval('emAt') : '', cd: cd, cdAt: cd === 'mailed' ? fval('cdAt') : '',
+    notes: fval('notes')
+  };
+}
+function fillForm(g) {
+  FIELDS.forEach(function (k) { if (k !== 'dep' && k !== 'amt') setVal(k, g[k]); });
+  setVal('amt', g.amt == null ? '' : g.amt);
+  $('f-dep').checked = !!g.dep;
+}
+function same(a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); }
+function changes() {
+  var data = readForm(), ch = {};
+  FIELDS.forEach(function (k) { if (!same(data[k], ed.orig[k])) ch[k] = data[k]; });
+  var ids = ed.photos.map(function (p) { return p.id; }).join(','), was = ed.orig.photos.map(function (p) { return p.id; }).join(',');
+  if (ids !== was) ch.photos = ed.photos.map(function (p) { return { id: p.id, t: p.t }; });
+  return { data: data, ch: ch };
+}
+function isDirty() { if (!ed) return false; var c = changes(); return Object.keys(c.ch).length > 0 && !(ed.isNew && !c.data.from && !ed.photos.length && !c.data.gift); }
+
+function syncVis() {
+  var kind = fval('kind') || 'gift', em = fval('em'), cd = fval('cd');
+  $('amtField').style.visibility = kind === 'gift' ? 'hidden' : 'visible';
+  $('depField').hidden = !(kind === 'cash' || kind === 'check');
+  $('emAtField').hidden = em !== 'sent';
+  $('cdAtField').hidden = cd !== 'mailed';
+  if (em === 'sent' && !fval('emAt')) setVal('emAt', todayISO());
+  if (cd === 'mailed' && !fval('cdAt')) setVal('cdAt', todayISO());
+}
+
+function openEditor(id) {
+  var g = id ? gifts.find(function (x) { return x.id === id; }) : null;
+  if (id && !g) return;
+  var isNew = !g;
+  var newId = isNew ? doc(collection(db, COLL)).id : g.id;
+  var data = isNew ? norm({ recv: defaultRecv() }) : norm(JSON.parse(JSON.stringify(Object.assign({}, g, { createdAt: null, updatedAt: null }))));
+  data.createdAt = g ? g.createdAt : null; data.updatedAt = g ? g.updatedAt : null;
+  ed = { id: newId, isNew: isNew, orig: data, photos: data.photos.map(function (p) { return { id: p.id, t: p.t }; }), removed: [], draftTouched: false, byTouched: !isNew };
+  form.reset();
+  fillForm(data);
+  $('formErr').textContent = '';
+  $('photoHint').textContent = 'Up to 6. One of the gift and one of their card helps when writing thank-yous.';
+  $('edTitle').textContent = isNew ? 'Add a gift' : 'Edit gift';
+  $('edSave').textContent = isNew ? 'Add gift' : 'Save changes';
+  $('edDelete').hidden = isNew;
+  var meta = '';
+  if (!isNew) {
+    var made = tsDate(g.createdAt);
+    if (g.createdBy && made) meta = 'Added by ' + nameFor(g.createdBy) + ' on ' + made.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '.';
+    if (g.updatedBy && g.updatedAt && tsDate(g.updatedAt) && (!made || tsDate(g.updatedAt) - made > 60000)) meta += (meta ? ' ' : '') + 'Last edited by ' + nameFor(g.updatedBy) + ' ' + ago(g.updatedAt) + '.';
+  }
+  $('edMeta').textContent = meta;
+  syncVis(); renderPhotos(); buildDraft();
+  $('edBody').scrollTop = 0;
+  edDlg.showModal();
+  if (isNew) $('f-from').focus(); else $('edClose').focus();
+}
+function closeEditor() { ed = null; if (edDlg.open) edDlg.close(); }
+function tryClose() { if (isDirty() && !confirm('Discard your changes to this gift?')) return; closeEditor(); }
+
+$('edClose').addEventListener('click', tryClose);
+$('edCancel').addEventListener('click', tryClose);
+edDlg.addEventListener('cancel', function (e) { e.preventDefault(); tryClose(); });
+edDlg.addEventListener('click', function (e) { if (e.target === edDlg) tryClose(); });   // backdrop
+form.addEventListener('change', function (e) {
+  var n = e.target.name;
+  if (n === 'by') ed.byTouched = true;
+  if (n === 'side' && !ed.byTouched && (e.target.value === 'P' || e.target.value === 'A')) setVal('by', e.target.value);
+  syncVis();
+  if (n === 'from' || n === 'kind' || n === 'gift' || n === 'recv' || n === 'email') buildDraft();
+});
+form.addEventListener('input', function (e) {
+  if (e.target.id === 'f-draft') { ed.draftTouched = true; draftLinks(); return; }
+  if (e.target.name === 'from' || e.target.name === 'gift' || e.target.name === 'email') buildDraft();
+});
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!ed) return;
+  var c = changes(), data = c.data;
+  if (!data.from) { $('formErr').textContent = 'Add who the gift is from.'; $('edBody').scrollTop = 0; $('f-from').focus(); return; }
+  var id = ed.id, ref = doc(db, COLL, id), b = writeBatch(db), anything = false, newPhotos = ed.photos.filter(function (p) { return p.isNew; });
+  newPhotos.forEach(function (p) { b.set(doc(db, PHOTOS, p.id), { g: id, src: p.full, at: serverTimestamp(), by: me }); fullCache[p.id] = p.full; anything = true; });
+  ed.removed.forEach(function (pid) { b.delete(doc(db, PHOTOS, pid)); anything = true; });
+  if (ed.isNew) {
+    b.set(ref, Object.assign(data, { photos: ed.photos.map(function (p) { return { id: p.id, t: p.t }; }),
+      createdAt: serverTimestamp(), createdBy: me, updatedAt: serverTimestamp(), updatedBy: me }));
+    anything = true;
+  } else if (Object.keys(c.ch).length) {
+    b.update(ref, Object.assign(c.ch, { updatedAt: serverTimestamp(), updatedBy: me }));
+    anything = true;
+  }
+  var wasNew = ed.isNew, name = data.from;
+  closeEditor();
+  if (!anything) return;
+  track(b.commit(), newPhotos.length > 0);
+  toast(wasNew ? 'Added ' + name + '.' : 'Changes saved.');
+});
+
+$('edDelete').addEventListener('click', function () {
+  if (!ed || ed.isNew) return;
+  var g = ed.orig;
+  if (!confirm('Delete the gift from ' + (g.from || 'this person') + '? It disappears for both of you, photos included.')) return;
+  var b = writeBatch(db);
+  b.delete(doc(db, COLL, ed.id));
+  g.photos.forEach(function (p) { b.delete(doc(db, PHOTOS, p.id)); });   // the gift's saved photos, including any just removed
+  closeEditor();
+  track(b.commit());
+  toast('Gift deleted.');
+});
+
+/* ---------- photos ---------- */
+function renderPhotos() {
+  var box = $('photos'); box.replaceChildren();
+  ed.photos.forEach(function (p, i) {
+    var t = el('div', 'tile');
+    var open = el('button', 'open'); open.type = 'button'; open.setAttribute('aria-label', 'See photo ' + (i + 1));
+    var img = el('img'); img.alt = ''; img.src = p.t; open.append(img);
+    open.addEventListener('click', function () { openViewer(ed.photos, i, fval('from')); });
+    var rm = el('button', 'rm', '×'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove photo ' + (i + 1));
+    rm.addEventListener('click', function () {
+      if (!p.isNew) ed.removed.push(p.id);
+      ed.photos.splice(i, 1); renderPhotos();
+    });
+    t.append(open, rm); box.append(t);
+  });
+  if (ed.busy) box.append(el('div', 'tile busy', 'Preparing photo…'));
+  if (ed.photos.length < MAX_PHOTOS && !ed.busy) {
+    var add = el('button', 'tile add', ed.photos.length ? 'Add more' : 'Add photos'); add.type = 'button';
+    add.addEventListener('click', function () { $('f-file').click(); });
+    box.append(add);
+  }
+}
+function loadImage(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { resolve(img); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    img.src = url;
+  });
+}
+function jpeg(img, max, q) {
+  var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+  w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+  return c.toDataURL('image/jpeg', q);
+}
+// Firestore documents top out at 1 MB, so each photo is shrunk until it fits comfortably.
+async function prepPhoto(file) {
+  var img = await loadImage(file);
+  if (!img.naturalWidth) throw new Error('unreadable');
+  var max = 1600, q = 0.82, full = jpeg(img, max, q);
+  while (full.length > 850000 && max > 700) { if (q > 0.6) q -= 0.08; else max -= 200; full = jpeg(img, max, q); }
+  return { full: full, thumb: jpeg(img, 240, 0.72) };
+}
+$('f-file').addEventListener('change', async function (e) {
+  var files = Array.prototype.slice.call(e.target.files || []); e.target.value = '';
+  if (!ed || !files.length) return;
+  var mine = ed, room = MAX_PHOTOS - mine.photos.length, failed = 0;
+  if (files.length > room) $('photoHint').textContent = 'Only ' + MAX_PHOTOS + ' photos fit on one gift, so the rest were skipped.';
+  mine.busy = true; renderPhotos();
+  for (var i = 0; i < Math.min(files.length, room); i++) {
+    try {
+      var r = await prepPhoto(files[i]);
+      if (ed !== mine) return;
+      mine.photos.push({ id: doc(collection(db, PHOTOS)).id, t: r.thumb, full: r.full, isNew: true });
+      renderPhotos();
+    } catch (err) { failed++; }
+  }
+  if (ed !== mine) return;
+  mine.busy = false; renderPhotos();
+  if (failed) $('photoHint').textContent = failed === 1 ? 'One photo couldn’t be read. Try a JPG or PNG.' : failed + ' photos couldn’t be read. Try JPG or PNG files.';
+});
+
+/* ---------- photo viewer ---------- */
+var lbDlg = $('lb'), lb = { list: [], i: 0 };
+function openViewer(list, i, caption) {
+  lb = { list: list, i: i, cap: caption || '' };
+  $('lbNav').hidden = list.length < 2;
+  showPhoto();
+  if (!lbDlg.open) lbDlg.showModal();
+}
+async function showPhoto() {
+  var p = lb.list[lb.i], n = lb.list.length, img = $('lbImg');
+  $('lbCap').textContent = (lb.cap ? lb.cap + '. ' : '') + (n > 1 ? 'Photo ' + (lb.i + 1) + ' of ' + n : '');
+  var have = p.full || fullCache[p.id];
+  img.src = have || p.t;
+  if (have) return;
+  try {
+    var snap = await getDoc(doc(db, PHOTOS, p.id));
+    if (snap.exists()) { fullCache[p.id] = snap.data().src; if (lb.list[lb.i] === p) img.src = fullCache[p.id]; }
+  } catch (err) { if (isDenied(err)) denied(); }
+}
+function step(d) { if (lb.list.length < 2) return; lb.i = (lb.i + d + lb.list.length) % lb.list.length; showPhoto(); }
+$('lbPrev').addEventListener('click', function () { step(-1); });
+$('lbNext').addEventListener('click', function () { step(1); });
+$('lbClose').addEventListener('click', function () { lbDlg.close(); });
+lbDlg.addEventListener('click', function (e) { if (e.target === lbDlg || e.target.classList.contains('lb-stage')) lbDlg.close(); });
+lbDlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+lbDlg.addEventListener('close', function () { $('lbImg').removeAttribute('src'); });
+
+/* ---------- thank-you message ---------- */
+function lowerFirst(s) {
+  var w = s.split(/\s+/)[0];
+  return /^[A-Z][a-z’'-]+$/.test(w) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+}
+function draftText() {
+  var d = readForm();
+  var greet = (d.from || '').replace(/^the\s+/i, '').trim() || 'friends';
+  var desc = d.gift.split('\n')[0].replace(/[.!\s]+$/, '');
+  var what = d.kind === 'cash' || d.kind === 'check' ? 'your generous gift'
+    : desc ? 'the ' + lowerFirst(desc)
+    : d.kind === 'card' ? 'the generous gift card' : 'your thoughtful gift';
+  var there = !d.recv || d.recv === CEREMONY ? 'It meant so much to have you there with us.' : 'We’re so grateful you thought of us.';
+  return 'Dear ' + greet + ',\n\nThank you so much for ' + what + ', and for celebrating our engagement with us. ' + there + '\n\nWith love,\nPuneeth & Alaina';
+}
+function buildDraft() { if (!ed || ed.draftTouched) { draftLinks(); return; } $('f-draft').value = draftText(); draftLinks(); }
+function draftLinks() {
+  var to = fval('email'), body = $('f-draft').value, subj = 'Thank you!';
+  var gm = $('gmailBtn'), ml = $('mailBtn');
+  if (to) {
+    gm.href = 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(me) + '&view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    ml.href = 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@').replace(/%2C/gi, ',') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    gm.removeAttribute('aria-disabled'); ml.removeAttribute('aria-disabled');
+    $('draftHint').textContent = 'A starting point for the email or the card. It isn’t saved. Once the email is sent, set it to Sent above.';
+  } else {
+    gm.removeAttribute('href'); ml.removeAttribute('href');
+    gm.setAttribute('aria-disabled', 'true'); ml.setAttribute('aria-disabled', 'true');
+    $('draftHint').textContent = 'Add their email above to open this as a draft, or copy it to text them instead. It isn’t saved.';
+  }
+}
+$('copyBtn').addEventListener('click', function () {
+  var txt = $('f-draft').value;
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(function () { $('copyBtn').textContent = 'Copied'; setTimeout(function () { $('copyBtn').textContent = 'Copy'; }, 1600); })
+    .catch(function () { $('f-draft').select(); });
+});
+$('resetDraft').addEventListener('click', function () { ed.draftTouched = false; buildDraft(); });
+
+/* ---------- spreadsheet export ---------- */
+$('csvBtn').addEventListener('click', function () {
+  var cols = [
+    ['From', 'from'], ['Name on envelope', function (g) { return g.env || g.from; }], ['Side', function (g) { return SIDES[g.side] || ''; }],
+    ['How we know them', 'rel'], ['Email', 'email'], ['Phone', 'phone'], ['Street address', 'a1'], ['Apt or unit', 'a2'],
+    ['City', 'city'], ['State', 'st'], ['ZIP', 'zip'], ['Country', 'country'], ['Gift', 'gift'],
+    ['Type', function (g) { return KINDS[g.kind] || ''; }], ['Amount', function (g) { return g.amt == null ? '' : g.amt; }],
+    ['Deposited', function (g) { return isMoney(g) ? (g.dep ? 'Yes' : 'No') : ''; }], ['Received', 'recv'],
+    ['Who’s writing', function (g) { return WRITERS[g.by] || ''; }], ['Thank-you email', function (g) { return EM[g.em] || ''; }],
+    ['Email sent on', 'emAt'], ['Card', function (g) { return CD[g.cd] || ''; }], ['Card mailed on', 'cdAt'], ['Notes', 'notes'],
+    ['Photos', function (g) { return g.photos.length; }]
+  ];
+  function cell(v) {
+    if (typeof v === 'number') return String(v);
+    v = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;      // keeps spreadsheet apps from treating text as a formula
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  var rows = [cols.map(function (c) { return cell(c[0]); }).join(',')];
+  gifts.slice().sort(function (a, b) { return sortName(a.from).localeCompare(sortName(b.from)); }).forEach(function (g) {
+    rows.push(cols.map(function (c) { return cell(typeof c[1] === 'function' ? c[1](g) : g[c[1]]); }).join(','));
+  });
+  var blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'engagement-gifts.csv';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+});
+
+/* ---------- data ---------- */
+startGate({
+  onSignedIn: function (user) {
+    me = user.email || '';
+    if (unsub) { unsub(); unsub = null; }
+    unsub = onSnapshot(collection(db, COLL), function (snap) {
+      var list = [];
+      snap.forEach(function (d) { var g = norm(d.data({ serverTimestamps: 'estimate' })); g.id = d.id; list.push(g); });
+      gifts = list;
+      renderAll();
+    }, report);
+  },
+  onSignedOut: function () {
+    if (unsub) { unsub(); unsub = null; }
+    gifts = []; closeEditor(); if (lbDlg.open) lbDlg.close();
+  }
+});
+
+// Due dates roll over at midnight; refresh the stamps every few minutes.
+setInterval(function () { if (document.body.dataset.auth === 'in' && !edDlg.open) renderList(); }, 300000);
+</script>
+</body>
+</html>

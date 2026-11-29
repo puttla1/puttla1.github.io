@@ -17,6 +17,7 @@ Each page lives in its own folder as `index.html`:
 | `birthday-weekend/index.html` | puneeth-alaina.com/birthday-weekend |
 | `print-studio/index.html` | puneeth-alaina.com/print-studio |
 | `wedding-venues/index.html` | puneeth-alaina.com/wedding-venues |
+| `engagement-gifts/index.html` | puneeth-alaina.com/engagement-gifts |
 | `weekends/index.html` | puneeth-alaina.com/weekends (one subfolder per weekend, e.g. `weekends/2026-10-17/`) |
 | `fitness/index.html` | puneeth-alaina.com/fitness (unlisted: not linked from the home page) |
 | `procore-financials/index.html` | puneeth-alaina.com/procore-financials |
@@ -32,7 +33,7 @@ To add a page: create `new-page-name/index.html` (a complete HTML document) and 
 
 ## Shared lists (Firebase)
 
-`to-do/`, `grocery-list/`, `calendar/`, `fitness/` and `wedding-venues/` read and write a shared Firestore database (project `puneeth-alaina`) through `shared/firebase.js`. Visitors sign in with Google on every one of these pages (the to-do list included, since Nov 2026); the Firestore security rules decide which accounts can see or edit anything. A page's sign-in screen only hides the page: the rules for its collections (`todo` and `meta` for the to-do list) are what actually keep other people out. The Firebase config in `shared/firebase.js` is public by design.
+`to-do/`, `grocery-list/`, `calendar/`, `fitness/`, `wedding-venues/` and `engagement-gifts/` read and write a shared Firestore database (project `puneeth-alaina`) through `shared/firebase.js`. Visitors sign in with Google on every one of these pages (the to-do list included, since Nov 2026); the Firestore security rules decide which accounts can see or edit anything. A page's sign-in screen only hides the page: the rules for its collections (`todo` and `meta` for the to-do list) are what actually keep other people out. The Firebase config in `shared/firebase.js` is public by design.
 
 ## Locked pages (`mexico-vacation/`, `india-trip/`)
 
@@ -45,7 +46,7 @@ For a static page that should only open for the approved Google accounts. The re
 
 ## Icons
 
-`icons/` holds the tab and home-screen icons: `amp` (home and misc pages), `check` (to-do), `basket` (grocery list), `calendar` (calendar), `plane` (trip pages), `apple` (food log), `venue` (wedding venues). Each has an `.svg` for browser tabs, a `-32.png` fallback and a `-180.png` for iPhone home screens. New pages should link one in their `<head>`. `favicon.ico` at the root is the default for anything that doesn't.
+`icons/` holds the tab and home-screen icons: `amp` (home and misc pages), `check` (to-do), `basket` (grocery list), `calendar` (calendar), `plane` (trip pages), `apple` (food log), `venue` (wedding venues), `gift` (engagement gifts). Each has an `.svg` for browser tabs, a `-32.png` fallback and a `-180.png` for iPhone home screens. New pages should link one in their `<head>`. `favicon.ico` at the root is the default for anything that doesn't.
 
 ## Food log (`fitness/`)
 
@@ -54,6 +55,10 @@ Collections: `fitnessLog` (one doc per logged item, keyed by `wd` = person_date)
 ## Wedding venues (`wedding-venues/`)
 
 Collection `weddingVenues`, one doc per venue. Text fields are free text; `est` is a number (rough all-in cost) with `estNote`; `rP`/`rA` are 0–5 star ratings; `tour` is a local `YYYY-MM-DDTHH:MM` string. All venue data lives only in Firestore; the page holds no venue content. (The original 13 venues were imported once in Oct 2026; the import code has since been removed.) Columns are defined in the `COLS` list at the top of the page script.
+
+## Engagement gifts (`engagement-gifts/`)
+
+Signed-in only. Collection `engagementGifts`, one doc per gift: `from`, `side` (`P`/`A`/`F`), `rel`, `kind` (`gift`/`cash`/`check`/`card`), `amt` (number or null), `recv` (`YYYY-MM-DD`), `dep` (deposited, cash and checks only), `gift` (description), contact fields `email`, `phone`, `env` (name on envelope), `a1`, `a2`, `city`, `st`, `zip`, `country`, and the thank-yous: `by` (who's writing, `P`/`A`/blank), `em` (`todo`/`sent`/`other`) with `emAt`, `cd` (`todo`/`written`/`mailed`/`skip`) with `cdAt`, plus `notes`. Photos are stored in Firestore, not Firebase Storage: each full-size photo is its own doc in `engagementGiftPhotos` (`g` = gift id, `src` = JPEG data URL, shrunk in the browser to stay under Firestore's 1 MB doc limit), and the gift doc keeps `photos: [{id, t}]` with a small thumbnail per photo. Up to 6 photos per gift. Due dates (email within 7 days of `recv`, card within 30) and the ceremony date are constants at the top of the page script. The thank-you message box is a draft helper only; nothing is sent from the page.
 
 ## Weekends (`weekends/`)
 
