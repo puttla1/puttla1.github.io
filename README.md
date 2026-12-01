@@ -70,4 +70,4 @@ Static page, no Firebase. All figures live at the top of the page script in USD 
 
 ## Birthday weekend vote (`birthday-weekend/`)
 
-The page itself is public. Only the "Vote: Saturday afternoon" section signs in: collection `birthdayPoll`, one doc per voter keyed by lowercase email, with `name` (first name from Google), `picks` (option ids from `OPTIONS` in the page script) and `at`. The Firestore rules have a separate block that lets the guests' accounts read the collection and write only their own doc.
+The page itself is public. Only the "Vote: Saturday afternoon" section signs in: collection `birthdayPoll`, one doc per voter keyed by lowercase email, with `name` (first name from Google), `picks` (option ids from `OPTIONS` in the page script) and `at`. Guests also add their own flights in the "Your flights" section: collection `birthdayFlights`, same keying, with `name`, `inFlight`, `inFrom`, `inDate`, `inTime`, `outFlight`, `outTo`, `outDate`, `outTime`, `flNote`, `at`. The Firestore rules have a separate block that lets the guests' accounts read both collections and write only their own docs.
