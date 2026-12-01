@@ -167,11 +167,11 @@ p{margin:0}
 .list span{color:var(--muted);font-size:15px}
 
 /* Saturday vote */
-.poll{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
-.poll [data-show]{display:none}
-body[data-auth="loading"] .poll [data-show="loading"],body[data-auth="out"] .poll [data-show="out"],
-body[data-auth="in"] .poll [data-show="in"],body[data-auth="denied"] .poll [data-show="denied"]{display:block}
-.poll .gate p{color:var(--muted);margin:0 0 12px;max-width:56ch}
+.poll,.flights{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.guest [data-show]{display:none}
+body[data-auth="loading"] .guest [data-show="loading"],body[data-auth="out"] .guest [data-show="out"],
+body[data-auth="in"] .guest [data-show="in"],body[data-auth="denied"] .guest [data-show="denied"]{display:block}
+.guest .gate p{color:var(--muted);margin:0 0 12px;max-width:56ch}
 .btn{font:inherit;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 16px;cursor:pointer}
 .btn.primary{background:var(--ember);border-color:var(--ember);color:#fff}
 .btn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
@@ -190,9 +190,28 @@ body[data-auth="in"] .poll [data-show="in"],body[data-auth="denied"] .poll [data
 .meter i{display:block;height:100%;background:var(--ember);border-radius:3px;width:0;transition:width .3s ease}
 .vopt.lead b::after{content:"Leading";margin-left:8px;font-size:12px;font-weight:600;color:var(--sage);background:var(--sage-soft);border-radius:999px;padding:1px 8px;vertical-align:1px}
 .poll-foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:14px;font-size:14px;color:var(--muted)}
-.poll-foot .saved{color:var(--sage);font-weight:600}
+.poll-foot .saved,#flStatus.saved{color:var(--sage);font-weight:600}
 .linkish{background:none;border:0;padding:0;font:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+
+/* Guests' flights */
+.fl-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:620px){.fl-form{grid-template-columns:1fr}}
+.fl-form fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0;min-width:0;background:var(--bg)}
+.fl-form legend{font-weight:600;padding:0 6px}
+.fl-form label{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.fl-form input{display:block;width:100%;min-width:0;margin-top:4px;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fl-form input:focus-visible{outline:2px solid var(--ember);outline-offset:1px;border-color:transparent}
+.fl-form .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl-form .wide{grid-column:1/-1}
+.fl-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.fl-list{margin-top:20px;border-top:1px solid var(--line)}
+.fl-list h3{font-size:20px;margin:16px 0 4px}
+.fl-row{display:grid;grid-template-columns:110px 1fr 1fr;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.fl-row b{font-weight:600}
+.fl-row .k{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.fl-row .none{color:var(--muted)}
+@media (max-width:620px){.fl-row{grid-template-columns:1fr}}
 
 /* Need to know */
 .know{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px}
@@ -271,6 +290,53 @@ footer li{margin:3px 0}
         <tr><td class="t when">Sun 1:35 PM<small>be at AUS · flight 3:05 PM</small></td><td class="k"><span class="kind out">Drop-off</span></td><td><span class="who">Newton</span></td><td class="sub">DL 2104 / DL 5085 to ABE via ATL</td></tr>
       </tbody>
     </table>
+  </div>
+</section>
+
+<section id="flights">
+  <h2>Your flights</h2>
+  <p class="intro">Add or update your flights here so we know when to be at the airport. Use Austin time. Everyone in the group can see them.</p>
+  <div class="flights guest">
+    <div data-show="loading"><p class="intro" style="margin:0">Loading…</p></div>
+    <div data-show="out" class="gate">
+      <p>Sign in with Google to add your flights.</p>
+      <button class="btn primary js-signin" type="button">Sign in with Google</button>
+    </div>
+    <div data-show="denied" class="gate">
+      <p><span class="who"></span> isn't on the guest list yet. Text Puneeth the Google account you'd like to use, or try a different one.</p>
+      <button class="btn js-signout" type="button">Use a different account</button>
+    </div>
+    <div data-show="in">
+      <form class="fl-form" id="flForm" autocomplete="off">
+        <fieldset>
+          <legend>Getting to Austin</legend>
+          <label for="inFlight">Flight number<input type="text" id="inFlight" maxlength="40" placeholder="e.g. UA 1234"></label>
+          <label for="inFrom">Flying from<input type="text" id="inFrom" maxlength="40" placeholder="e.g. Newark"></label>
+          <div class="pair">
+            <label for="inDate">Lands on<input type="date" id="inDate" min="2026-12-01" max="2026-12-06"></label>
+            <label for="inTime">Lands at<input type="time" id="inTime"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Leaving Austin</legend>
+          <label for="outFlight">Flight number<input type="text" id="outFlight" maxlength="40" placeholder="e.g. UA 5678"></label>
+          <label for="outTo">Flying to<input type="text" id="outTo" maxlength="40" placeholder="e.g. Newark"></label>
+          <div class="pair">
+            <label for="outDate">Leaves on<input type="date" id="outDate" min="2026-12-04" max="2026-12-10"></label>
+            <label for="outTime">Takes off at<input type="time" id="outTime"></label>
+          </div>
+        </fieldset>
+        <label class="wide" for="flNote" style="margin-top:0">Anything else (optional)<input type="text" id="flNote" maxlength="140" placeholder="e.g. flying in with Mahi, checking a bag"></label>
+        <div class="fl-actions wide">
+          <button class="btn primary" type="submit">Save my flights</button>
+          <span id="flStatus" aria-live="polite"></span>
+        </div>
+      </form>
+      <div class="fl-list">
+        <h3>Everyone's flights</h3>
+        <div id="flList"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -354,7 +420,7 @@ footer li{margin:3px 0}
 <section id="vote">
   <h2>Vote: Saturday afternoon</h2>
   <p class="intro">Check everything you'd be happy doing. You can change your picks until Friday.</p>
-  <div class="poll">
+  <div class="poll guest">
     <div data-show="loading"><p class="intro" style="margin:0">Loading the vote…</p></div>
     <div data-show="out" class="gate">
       <p>Sign in with Google to vote and see what everyone picked.</p>
@@ -440,7 +506,7 @@ footer li{margin:3px 0}
       <li>Change the Airbnb reservation from 1 guest to 7. The host charges $35 per day for each unregistered guest</li>
       <li>Who sleeps where at the Airbnb: four full-size beds for seven people</li>
       <li>Book a dog walker for Sherman while you're in Austin late on Friday night</li>
-      <li>Flight numbers for Yash and Mahi and for Shreyas, for tracking delays</li>
+      <li>Flight numbers for Yash and Mahi and for Shreyas, for tracking delays. They can add them under <a href="#flights">Your flights</a></li>
       <li>Everyone votes on Saturday afternoon</li>
     </ul>
   </div>
@@ -470,7 +536,7 @@ footer li{margin:3px 0}
 </main>
 
 <script type="module">
-// Saturday-afternoon vote. One doc per voter in `birthdayPoll`, keyed by their email.
+// Saturday-afternoon vote (`birthdayPoll`) and guests' flights (`birthdayFlights`), one doc per guest keyed by their email.
 // The Firestore rules decide who can vote; this page only shows the result.
 import { db, collection, doc, onSnapshot, setDoc, serverTimestamp, startGate, denied, isDenied } from '/shared/firebase.js';
 
@@ -482,7 +548,7 @@ var OPTIONS = [
   { id: 'home', t: 'Hang out at home', d: 'Board games and downtime in New Braunfels before the night out.' }
 ];
 
-var me = null, votes = [], unsub = null, saveTimer = null;
+var me = null, votes = [], unsub = null, saveTimer = null, flights = [], unsubFl = null, formFilled = false;
 var list = document.getElementById('opts'), status = document.getElementById('pollStatus');
 
 function firstName(u) {
@@ -532,6 +598,64 @@ function save() {
     .catch(function (e) { if (isDenied(e)) denied(); else { status.textContent = 'Couldn’t save. Check your connection and try again.'; console.error(e); } });
 }
 
+/* ---------- flights ---------- */
+var FL_FIELDS = ['inFlight', 'inFrom', 'inDate', 'inTime', 'outFlight', 'outTo', 'outDate', 'outTime', 'flNote'];
+var flForm = document.getElementById('flForm'), flStatus = document.getElementById('flStatus'), flList = document.getElementById('flList');
+var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtWhen(d, t) {
+  var out = '';
+  if (d) { var p = d.split('-'); var dt = new Date(+p[0], +p[1] - 1, +p[2]); out = DOW[dt.getDay()] + ' ' + MON[dt.getMonth()] + ' ' + dt.getDate(); }
+  if (t) { var h = +t.split(':')[0], m = t.split(':')[1]; out += (out ? ', ' : '') + ((h % 12) || 12) + ':' + m + (h < 12 ? ' AM' : ' PM'); }
+  return out;
+}
+function legEl(label, flight, place, d, t) {
+  var cell = document.createElement('div');
+  var k = document.createElement('span'); k.className = 'k'; k.textContent = label; cell.appendChild(k);
+  var when = fmtWhen(d, t);
+  if (!flight && !when && !place) { var n = document.createElement('span'); n.className = 'none'; n.textContent = 'Not added yet'; cell.appendChild(n); return cell; }
+  var b = document.createElement('b'); b.textContent = when || 'Time not added'; cell.appendChild(b);
+  var bits = [];
+  if (place) bits.push(place);
+  if (bits.length || flight) {
+    var line = document.createElement('div');
+    if (bits.length) line.appendChild(document.createTextNode(bits.join('') + (flight ? ', ' : '')));
+    if (flight) {
+      var a = document.createElement('a'); a.href = 'https://www.google.com/search?q=' + encodeURIComponent(flight + ' flight status');
+      a.target = '_blank'; a.rel = 'noopener'; a.textContent = flight; line.appendChild(a);
+    }
+    cell.appendChild(line);
+  }
+  return cell;
+}
+function renderFlights() {
+  flList.textContent = '';
+  var rows = flights.slice().sort(function (a, b) { return ((a.inDate || '9') + (a.inTime || '')).localeCompare((b.inDate || '9') + (b.inTime || '')); });
+  if (!rows.length) { var p = document.createElement('p'); p.className = 'intro'; p.textContent = 'Nobody has added flights yet.'; flList.appendChild(p); }
+  rows.forEach(function (f) {
+    var row = document.createElement('div'); row.className = 'fl-row';
+    var who = document.createElement('div'); var nb = document.createElement('b'); nb.textContent = f.name || f.id; who.appendChild(nb);
+    if (f.flNote) { var nt = document.createElement('span'); nt.className = 'k'; nt.style.fontWeight = '400'; nt.textContent = f.flNote; who.appendChild(nt); }
+    row.appendChild(who);
+    row.appendChild(legEl('Lands in Austin', f.inFlight, f.inFrom ? 'From ' + f.inFrom : '', f.inDate, f.inTime));
+    row.appendChild(legEl('Leaves Austin', f.outFlight, f.outTo ? 'To ' + f.outTo : '', f.outDate, f.outTime));
+    flList.appendChild(row);
+  });
+  if (!formFilled) {
+    var mine = flights.filter(function (f) { return f.id === me.key; })[0];
+    if (mine) FL_FIELDS.forEach(function (k) { document.getElementById(k).value = mine[k] || ''; });
+    formFilled = true;
+  }
+}
+flForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var data = { name: me.name, at: serverTimestamp() };
+  FL_FIELDS.forEach(function (k) { data[k] = document.getElementById(k).value.trim(); });
+  flStatus.className = ''; flStatus.textContent = 'Saving…';
+  setDoc(doc(db, 'birthdayFlights', me.key), data)
+    .then(function () { flStatus.className = 'saved'; flStatus.textContent = 'Saved. Thanks!'; })
+    .catch(function (err) { if (isDenied(err)) denied(); else { flStatus.textContent = 'Couldn\u2019t save. Check your connection and try again.'; console.error(err); } });
+});
+
 startGate({
   onSignedIn: function (u) {
     me = { key: String(u.email || '').toLowerCase(), name: firstName(u) };
@@ -540,8 +664,14 @@ startGate({
       var arr = []; snap.forEach(function (d) { var v = d.data(); v.id = d.id; arr.push(v); });
       votes = arr; render();
     }, function (e) { if (isDenied(e)) denied(); else console.error(e); });
+    if (unsubFl) unsubFl();
+    formFilled = false;
+    unsubFl = onSnapshot(collection(db, 'birthdayFlights'), function (snap) {
+      var arr = []; snap.forEach(function (d) { var v = d.data(); v.id = d.id; arr.push(v); });
+      flights = arr; renderFlights();
+    }, function (e) { if (isDenied(e)) denied(); else console.error(e); });
   },
-  onSignedOut: function () { if (unsub) unsub(); unsub = null; votes = []; }
+  onSignedOut: function () { if (unsub) unsub(); if (unsubFl) unsubFl(); unsub = unsubFl = null; votes = []; flights = []; }
 });
 </script>
 </body>
