@@ -286,11 +286,11 @@ footer li{margin:3px 0}
       <thead><tr><th>When</th><th></th><th>Who</th><th>Flight</th></tr></thead>
       <tbody>
         <tr><td class="t when">Thu 9:30 PM<small>lands</small></td><td class="k"><span class="kind in">Pickup</span></td><td><span class="person">Yash &amp; Mahi</span></td><td class="sub">Flight # TBD</td></tr>
-        <tr><td class="t when">Thu 11:30 PM<small>lands</small></td><td class="k"><span class="kind in">Pickup</span></td><td><span class="person">Shreyas</span></td><td class="sub">Flight # TBD</td></tr>
+        <tr><td class="t when">Thu 11:30 PM<small>lands</small></td><td class="k"><span class="kind in">Pickup</span></td><td><span class="person">Shreyas</span></td><td class="sub">DL 1077 from San Francisco (SFO)</td></tr>
         <tr><td class="t when">Fri 11:59 AM<small>lands</small></td><td class="k"><span class="kind in">Pickup</span></td><td><span class="person">Hariank</span></td><td class="sub">Nonstop from Newark (EWR)</td></tr>
         <tr><td class="t when">Fri 12:45 PM<small>lands</small></td><td class="k"><span class="kind in">Pickup</span></td><td><span class="person">Newton</span></td><td class="sub">DL 4948 / DL 2011 from ABE via ATL</td></tr>
         <tr class="early"><td class="t when">Sun 6:00 AM<small>be at AUS · flight 7:20 AM</small></td><td class="k"><span class="kind out">Drop-off</span></td><td><span class="person">Yash, Mahi &amp; Hariank</span></td><td class="sub">Leave New Braunfels by ~5:00 AM</td></tr>
-        <tr><td class="t when">Sun 11:30 AM<small>be at AUS · flight 1:00 PM</small></td><td class="k"><span class="kind out">Drop-off</span></td><td><span class="person">Shreyas</span></td><td class="sub">Flight # TBD</td></tr>
+        <tr><td class="t when">Sun 11:45 AM<small>be at AUS · flight 1:15 PM</small></td><td class="k"><span class="kind out">Drop-off</span></td><td><span class="person">Shreyas</span></td><td class="sub">UA 1335 to San Francisco (SFO)</td></tr>
         <tr><td class="t when">Sun 1:35 PM<small>be at AUS · flight 3:05 PM</small></td><td class="k"><span class="kind out">Drop-off</span></td><td><span class="person">Newton</span></td><td class="sub">DL 2104 / DL 5085 to ABE via ATL</td></tr>
       </tbody>
     </table>
@@ -417,7 +417,7 @@ footer li{margin:3px 0}
     <ul class="slots">
       <li class="air leave"><time>5:00 AM</time><div><p class="what">Leave New Braunfels with Yash, Mahi and Hariank</p><p class="detail">All three have 7:20 AM flights.</p></div></li>
       <li><time>Morning</time><div><p class="what">Sleep</p></div></li>
-      <li class="air leave"><time>10:30 AM</time><div><p class="what">Leave with Shreyas and Newton</p><p class="detail">Drop Shreyas by 11:30 for his 1:00 PM flight. Then brunch in Austin with Newton and drop him by 1:35 for the 3:05 PM flight.</p></div></li>
+      <li class="air leave"><time>10:45 AM</time><div><p class="what">Leave with Shreyas and Newton</p><p class="detail">Drop Shreyas by 11:45 for his 1:15 PM flight. Then brunch in Austin with Newton and drop him by 1:35 for the 3:05 PM flight.</p></div></li>
     </ul>
   </article>
 </section>
@@ -534,7 +534,7 @@ footer li{margin:3px 0}
       <li>Change the Airbnb reservation from 1 guest to 7. The host charges $35 per day for each unregistered guest</li>
       <li>Who sleeps where at the Airbnb: four full-size beds for seven people</li>
       <li>Book a dog walker for Sherman while you're in Austin late on Friday night</li>
-      <li>Flight numbers for Yash and Mahi and for Shreyas, for tracking delays. They can add them under <a href="#flights">Your flights</a></li>
+      <li>Flight numbers for Yash and Mahi, for tracking delays. They can add them under <a href="#flights">Your flights</a></li>
       <li>Everyone votes on Friday dinner by Tuesday night, then book a table for seven Wednesday morning</li>
       <li>Everyone votes on Saturday afternoon</li>
     </ul>
@@ -655,7 +655,7 @@ var HOSTS = ['puneeth.uttla@gmail.com', 'alaina.milam@gmail.com', 'kiwiluver75@g
 var KNOWN = {
   'singh007.yash@gmail.com': { name: 'Yash', inDate: '2026-12-03', inTime: '21:30', outDate: '2026-12-06', outTime: '07:20' },
   'mahathi.tadikonda@gmail.com': { name: 'Mahi', inDate: '2026-12-03', inTime: '21:30', outDate: '2026-12-06', outTime: '07:20' },
-  'sgbasketball3@gmail.com': { name: 'Shreyas', inDate: '2026-12-03', inTime: '23:30', outDate: '2026-12-06', outTime: '13:00' },
+  'sgbasketball3@gmail.com': { name: 'Shreyas', inFlight: 'DL 1077', inFrom: 'SFO', inDate: '2026-12-03', inTime: '23:30', outFlight: 'UA 1335', outTo: 'SFO', outDate: '2026-12-06', outTime: '13:15' },
   'hariank3k@gmail.com': { name: 'Hariank', inFrom: 'Newark (EWR)', inDate: '2026-12-04', inTime: '11:59', outTo: 'Newark (EWR)', outDate: '2026-12-06', outTime: '07:20' },
   '4newton@gmail.com': { name: 'Newton', inFlight: 'DL 4948 / DL 2011', inFrom: 'Allentown (ABE) via Atlanta', inDate: '2026-12-04', inTime: '12:45',
     outFlight: 'DL 2104 / DL 5085', outTo: 'Allentown (ABE) via Atlanta', outDate: '2026-12-06', outTime: '15:05' }
