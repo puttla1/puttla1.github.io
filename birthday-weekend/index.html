@@ -185,6 +185,7 @@ body[data-auth="in"] .guest [data-show="in"],body[data-auth="denied"] .guest [da
 .vopt input:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
 .vopt b{display:block;font-weight:600}
 .vopt .d{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.vlinks{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;font-weight:600}
 .tally{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
 .meter{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--ember);border-radius:3px;width:0;transition:width .3s ease}
@@ -570,17 +571,17 @@ import { db, collection, doc, onSnapshot, setDoc, serverTimestamp, startGate, de
 
 var POLLS = [
   { field: 'dinner', list: 'optsDinner', status: 'pollStatusDinner', options: [
-    { id: 'kemuri', t: 'Kemuri Tatsu-Ya', d: 'Japanese izakaya meets Texas barbecue, on E 2nd St, a short ride from the bars. About $40–70 a person. Smoked-meat platters for the table, and vegan dishes like smoked eggplant with miso.' },
-    { id: 'suerte', t: 'Suerte', d: 'Modern Mexican built on house-made heirloom corn masa, at 1800 E 6th St, steps from Whisler’s. Michelin-listed. About $40–80 a person.' },
-    { id: 'canje', t: 'Canje', d: 'Guyanese and Caribbean cooking at 1914 E 6th St, No. 3 on Food & Wine’s 2026 list. The splurge: budget up to about $110–130 a person.' },
-    { id: 'ezov', t: 'Ezov', d: 'Eastern Mediterranean mezze and sharing plates from the Emmer & Rye team. The easiest menu for the vegetarians.' },
-    { id: 'lichas', t: 'Licha’s Cantina', d: 'Food from the interior of México on East 6th, with a big list of tequilas and mezcals. Moderate prices and a casual room.' }
+    { id: 'kemuri', t: 'Kemuri Tatsu-Ya', d: 'Japanese izakaya meets Texas barbecue, on E 2nd St, a short ride from the bars. About $40–70 a person. Smoked-meat platters for the table, and vegan dishes like smoked eggplant with miso.', links: [['Website','https://www.kemuri-tatsuya.com/'],['Menu','https://www.kemuri-tatsuya.com/menu']] },
+    { id: 'suerte', t: 'Suerte', d: 'Modern Mexican built on house-made heirloom corn masa, at 1800 E 6th St, steps from Whisler’s. Michelin-listed. About $40–80 a person.', links: [['Website','https://www.suerteatx.com/'],['Dinner menu','https://images.getbento.com/accounts/46b573b417efcee8f01c8bcf481af434/media/zRQ1N31gQXGoa681dJoA_SUERTE%20DINNER%20MENU%2011242026.pdf']] },
+    { id: 'canje', t: 'Canje', d: 'Guyanese and Caribbean cooking at 1914 E 6th St, No. 3 on Food & Wine’s 2026 list. The splurge: budget up to about $110–130 a person.', links: [['Website','https://canjeatx.com/'],['Menu','https://canjeatx.com/menus']] },
+    { id: 'ezov', t: 'Ezov', d: 'Eastern Mediterranean mezze and sharing plates from the Emmer & Rye team. The easiest menu for the vegetarians.', links: [['Website','https://ezovatx.com/'],['Menu','https://ezovatx.com/menus/food-cocktails']] },
+    { id: 'lichas', t: 'Licha’s Cantina', d: 'Food from the interior of México on East 6th, with a big list of tequilas and mezcals. Moderate prices and a casual room.', links: [['Website','https://lichascantina.com/'],['Menu','https://lichascantina.com/food-menu']] }
   ] },
   { field: 'picks', list: 'opts', status: 'pollStatus', options: [
-    { id: 'wino', t: 'Austin Wino Fest', d: 'Stay in Austin after bagels. 40+ wines to taste at Print Press, 1209 E Cesar Chavez, noon to 8 PM. From $40, 21+.' },
-    { id: 'caverns', t: 'Natural Bridge Caverns', d: 'Guided tour of Texas’s largest show cave, between New Braunfels and San Antonio, so it’s on the way to dinner. About $25–30; the last tours go down around 3–4 PM.' },
-    { id: 'gruene', t: 'Gruene stroll and wine tasting', d: 'Ten minutes from home: old-town shops and a tasting at The Grapevine.' },
-    { id: 'sa', t: 'Head to San Antonio early', d: 'The free Holidays on Jones market at the San Antonio Museum of Art, or the holiday market at La Villita, then the Pearl before dinner.' },
+    { id: 'wino', t: 'Austin Wino Fest', d: 'Stay in Austin after bagels. 40+ wines to taste at Print Press, 1209 E Cesar Chavez, noon to 8 PM. From $40, 21+.', links: [['Tickets and details','https://www.eventbrite.com/e/1987846104209']] },
+    { id: 'caverns', t: 'Natural Bridge Caverns', d: 'Guided tour of Texas’s largest show cave, between New Braunfels and San Antonio, so it’s on the way to dinner. About $25–30; the last tours go down around 3–4 PM.', links: [['Website','https://naturalbridgecaverns.com/']] },
+    { id: 'gruene', t: 'Gruene stroll and wine tasting', d: 'Ten minutes from home: old-town shops and a tasting at The Grapevine.', links: [['Website','https://www.gruenetexas.com/']] },
+    { id: 'sa', t: 'Head to San Antonio early', d: 'The free Holidays on Jones market at the San Antonio Museum of Art, or the holiday market at La Villita, then the Pearl before dinner.', links: [['Holiday markets','https://www.visitsanantonio.com/blog/post/your-guide-to-san-antonio-shopping/'],['The Pearl','https://atpearl.com/']] },
     { id: 'home', t: 'Hang out at home', d: 'Board games and downtime in New Braunfels before the night out.' }
   ] }
 ];
@@ -619,7 +620,16 @@ function renderPoll(p) {
     var meter = document.createElement('span'); meter.className = 'meter'; meter.setAttribute('aria-hidden', 'true');
     var bar = document.createElement('i'); bar.style.width = voters.length ? (counts[i].length / voters.length * 100) + '%' : '0'; meter.appendChild(bar);
     body.appendChild(tally); body.appendChild(meter);
-    lab.appendChild(cb); lab.appendChild(body); li.appendChild(lab); list.appendChild(li);
+    if (o.links) {
+      var lk = document.createElement('span'); lk.className = 'vlinks';
+      o.links.forEach(function (l) {
+        var a = document.createElement('a'); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l[0] + ' \u2197';
+        lk.appendChild(a);
+      });
+      body.insertBefore(lk, tally);
+    }
+    lab.appendChild(cb); lab.appendChild(body); li.appendChild(lab);
+    list.appendChild(li);
   });
   if (!status.dataset.flash) status.textContent = voters.length ? voters.length + (voters.length === 1 ? ' person has' : ' people have') + ' voted' : 'Be the first to vote';
 }
