@@ -67,3 +67,7 @@ Signed-in only. `weekend.js` and `weekend.css` are shared; each weekend is a fol
 ## Procore financials (`procore-financials/`)
 
 Static page, no Firebase. All figures live at the top of the page script in USD thousands, as filed: `RAW` holds the three statements (one array of FY2023–FY2025 values per line, plus the "What it is" and "At Procore" text), `SUPP` holds earnings-release figures (non-GAAP, customers, RPO, shares outstanding), and `P22` holds the FY2022 values used for growth rates and averages. `EDGES` lists the cross-statement connections and `RG` defines the ratios. To add a year, append a value to every array and to `YRS`/`YEND`. The share price default for the valuation group is `state.price`.
+
+## Birthday weekend vote (`birthday-weekend/`)
+
+The page itself is public. Only the "Vote: Saturday afternoon" section signs in: collection `birthdayPoll`, one doc per voter keyed by lowercase email, with `name` (first name from Google), `picks` (option ids from `OPTIONS` in the page script) and `at`. The Firestore rules have a separate block that lets the guests' accounts read the collection and write only their own doc.
