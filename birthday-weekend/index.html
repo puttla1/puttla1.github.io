@@ -166,13 +166,33 @@ p{margin:0}
 .list b{display:block}
 .list span{color:var(--muted);font-size:15px}
 
-/* Grill menu */
-.grill{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-@media (max-width:620px){.grill{grid-template-columns:1fr}}
-.grill .col{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.grill h3{font-size:20px}
-.grill ul{margin:10px 0 0;padding-left:18px}
-.grill li{margin:4px 0}
+/* Saturday vote */
+.poll{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.poll [data-show]{display:none}
+body[data-auth="loading"] .poll [data-show="loading"],body[data-auth="out"] .poll [data-show="out"],
+body[data-auth="in"] .poll [data-show="in"],body[data-auth="denied"] .poll [data-show="denied"]{display:block}
+.poll .gate p{color:var(--muted);margin:0 0 12px;max-width:56ch}
+.btn{font:inherit;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 16px;cursor:pointer}
+.btn.primary{background:var(--ember);border-color:var(--ember);color:#fff}
+.btn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.vopt label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.vopt label:has(input:checked){border-color:var(--ember);background:var(--ember-soft)}
+.vopt input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--muted);border-radius:6px;background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.vopt input::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.vopt input:checked{background:var(--ember);border-color:var(--ember)}
+.vopt input:checked::after{opacity:1}
+.vopt input:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+.vopt b{display:block;font-weight:600}
+.vopt .d{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.tally{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
+.meter{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ember);border-radius:3px;width:0;transition:width .3s ease}
+.vopt.lead b::after{content:"Leading";margin-left:8px;font-size:12px;font-weight:600;color:var(--sage);background:var(--sage-soft);border-radius:999px;padding:1px 8px;vertical-align:1px}
+.poll-foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:14px;font-size:14px;color:var(--muted)}
+.poll-foot .saved{color:var(--sage);font-weight:600}
+.linkish{background:none;border:0;padding:0;font:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 
 /* Need to know */
 .know{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px}
@@ -256,7 +276,7 @@ footer li{margin:3px 0}
 
 <section id="stay">
   <h2>Friday night in Austin</h2>
-  <p class="intro">Booked: a four-bedroom house in East Austin, about 5 miles from downtown, East 6th and Rainey Street, and about 4 miles from the airport.</p>
+  <p class="intro">Booked: a four-bedroom house in East Austin, about 5 miles from downtown and East 6th, and about 4 miles from the airport.</p>
   <div class="stay">
     <div class="stay-head">
       <div>
@@ -302,9 +322,9 @@ footer li{margin:3px 0}
       <li class="air"><time>11:59 AM</time><div><p class="what">Pick up Hariank at AUS</p></div></li>
       <li class="air"><time>12:45 PM</time><div><p class="what">Pick up Newton at AUS</p></div></li>
       <li><time>1:30 PM</time><div><p class="what">Lunch at Mission Burger Co. in Mueller</p><p class="detail">All plant-based, so the vegetarians can order anything. Open 11 AM–11 PM daily.</p></div></li>
-      <li><time>2:45 PM</time><div><p class="what">South Congress and Lady Bird Lake</p><p class="detail">Our outdoor activity for the weekend. Go before check-in, since the sun sets around 5:30.</p></div></li>
+      <li><time>2:45 PM</time><div><p class="what">South Congress and Lady Bird Lake</p><p class="detail">Our outdoor activity for the weekend. Go before check-in, since the sun sets around 5:30.</p><p class="detail"><b>If it rains:</b> Emerald Tavern, Austin's original board game cafe, at 9012 Research Blvd in north Austin. It's about 15 minutes from Mueller and open from 11 AM on Fridays, with beer, wine and pub food.</p></div></li>
       <li><time>4:30 PM</time><div><p class="what">Check in at the Airbnb</p><p class="detail">6002 Palm Circle, East Austin. Check-in opens at 4:00. Park, drop bags and get ready for the night.</p></div></li>
-      <li><time>Evening</time><div><p class="what">Night out in Austin</p><p class="detail">Dinner on the East Side, then bars on East 6th or Rainey Street. Everyone sleeps at the Airbnb, so take rideshares and nobody has to drive. Limit Shreyas to 3 drinks so he will be alive the next day.</p></div></li>
+      <li><time>Evening</time><div><p class="what">Night out in Austin</p><p class="detail">Dinner on the East Side, then the East 6th bars below: Whisler's, Zilker Brewing, Lazarus Brewing and LoLo are all within a few blocks of each other. Everyone sleeps at the Airbnb, so take rideshares and nobody has to drive. Limit Shreyas to 3 drinks so he will be alive the next day.</p></div></li>
     </ul>
   </article>
 
@@ -313,10 +333,8 @@ footer li{margin:3px 0}
     <ul class="slots">
       <li><time>10:45 AM</time><div><p class="what">Pack up and check out of the Airbnb by 11:00</p><p class="detail">Checkout is strict. The host charges $50 for every 30 minutes late.</p></div></li>
       <li><time>11:15 AM</time><div><p class="what">Bagels in South Austin</p><p class="detail">Two options are Wholy Bagel and Casper Fermentables.</p></div></li>
-      <li><time>12:30 PM</time><div><p class="what">Drive back to New Braunfels</p><p class="detail">About 50 minutes.</p></div></li>
-      <li><time>2 PM</time><div><p class="what">Grill at home</p><p class="detail">Grill menu below. The average high is in the mid-60s, so it's good weather to be outside.</p></div></li>
-      <li><time>4 PM</time><div><p class="what">Relax at home</p><p class="detail">Board games and downtime before the night out.</p></div></li>
-      <li><time>6:30 PM</time><div><p class="what">Drive to San Antonio</p><p class="detail">About 35 minutes. Puneeth and Alaina are driving tonight.</p></div></li>
+            <li><time>Noon–6 PM</time><div><p class="what">The afternoon is up to a vote</p><p class="detail">Pick what sounds good in the <a href="#vote">group vote</a> below. The winner decides where the afternoon happens: Austin, New Braunfels, or on the way to San Antonio.</p></div></li>
+            <li><time>6:30 PM</time><div><p class="what">Drive to San Antonio</p><p class="detail">About 35 minutes from New Braunfels. Puneeth and Alaina are driving tonight.</p></div></li>
       <li><time>7:30 PM</time><div><p class="what">Birthday dinner in San Antonio</p><p class="detail">Options are in the going-out section, including ones with good vegetarian choices.</p></div></li>
       <li><time>After dinner</time><div><p class="what">River Walk holiday lights and drinks</p><p class="detail">The lights usually run from late November into early January. Then the Pearl or the St. Mary's Strip for drinks.</p></div></li>
       <li><time>Early night</time><div><p class="what">Home at a reasonable hour</p><p class="detail">Yash, Mahi and Hariank leave for the airport around 5:00 AM.</p></div></li>
@@ -333,9 +351,32 @@ footer li{margin:3px 0}
   </article>
 </section>
 
+<section id="vote">
+  <h2>Vote: Saturday afternoon</h2>
+  <p class="intro">Check everything you'd be happy doing. You can change your picks until Friday.</p>
+  <div class="poll">
+    <div data-show="loading"><p class="intro" style="margin:0">Loading the vote…</p></div>
+    <div data-show="out" class="gate">
+      <p>Sign in with Google to vote and see what everyone picked.</p>
+      <button class="btn primary js-signin" type="button">Sign in with Google</button>
+    </div>
+    <div data-show="denied" class="gate">
+      <p><span class="who"></span> isn't on the guest list for the vote yet. Text Puneeth the Google account you'd like to use, or try a different one.</p>
+      <button class="btn js-signout" type="button">Use a different account</button>
+    </div>
+    <div data-show="in">
+      <ul class="opts" id="opts"></ul>
+      <div class="poll-foot">
+        <span id="pollStatus" aria-live="polite"></span>
+        <span>Signed in as <span class="who"></span> · <button class="linkish js-signout" type="button">Sign out</button></span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="bbq">
   <h2>Barbecue, with real options for vegetarians</h2>
-  <p class="intro">Most Texas BBQ joints have only a few meat-free sides, and beans often have pork in them. Friday lunch is all plant-based, and the Saturday grill is chicken and veggies only.</p>
+  <p class="intro">Most Texas BBQ joints have only a few meat-free sides, and beans often have pork in them. Friday lunch is all plant-based.</p>
 
   <div class="picks">
     <div class="pick">
@@ -352,25 +393,6 @@ footer li{margin:3px 0}
     </div>
   </div>
 
-  <h3 style="margin-top:32px;font-size:26px">Grill menu for Saturday</h3>
-  <div class="grill">
-    <div class="col">
-      <h3>Chicken</h3>
-      <ul>
-        <li>Chicken thighs and chicken skewers</li>
-        <li>Chicken hot dogs</li>
-      </ul>
-    </div>
-    <div class="col">
-      <h3>Veggies</h3>
-      <ul>
-        <li>Paneer tikka and halloumi skewers</li>
-        <li>Veggie hot dogs</li>
-        <li>Portobello caps and elote</li>
-        <li>Grilled peppers (especially for Yash), onions, and pineapple</li>
-      </ul>
-    </div>
-  </div>
 </section>
 
 <section id="out">
@@ -380,10 +402,14 @@ footer li{margin:3px 0}
     <div>
       <h3>Austin, Friday</h3>
       <ul class="list">
-        <li><b>Home base for the night</b><span>The Airbnb on Palm Circle in East Austin, about 5 miles from East 6th and Rainey. A short rideshare each way.</span></li>
+        <li><b>Home base for the night</b><span>The Airbnb on Palm Circle in East Austin, about 5 miles from East 6th. A short rideshare each way.</span></li>
         <li><b>Kemuri Tatsu-Ya</b><span>Texan-Japanese izakaya on E 2nd St with smoked meats and strong cocktails. Call ahead about vegetarian dishes.</span></li>
-        <li><b>East 6th Street</b><span>A string of bars and patios. It's more relaxed than Dirty Sixth downtown.</span></li>
-        <li><b>Rainey Street</b><span>Bungalow bars close together, so you can walk between them all night.</span></li>
+        <li><b>East 6th Street</b><span>Bars and breweries close together, and a better fit for our group than downtown. Puneeth's Austin coworkers recommended these:</span></li>
+        <li><b>Whisler's</b><span>1816 E 6th St. Award-winning cocktail bar in an old stone building, with Mezcalería Tobalá upstairs (Fri and Sat from 8 PM). Gets busy on weekends.</span></li>
+        <li><b>Zilker Brewing</b><span>1701 E 6th St. Brewery taproom, open noon to midnight on Fridays.</span></li>
+        <li><b>Lazarus Brewing</b><span>1902 E 6th St. Brewery with a scratch kitchen, so there's food too. Open until midnight on Fridays.</span></li>
+        <li><b>LoLo</b><span>1504 E 6th St. Natural wine bar with a big patio, next to Hotel Vegas.</span></li>
+        <li><b>Skip Rainey and Dirty 6th</b><span>Coworkers say Rainey has only a few bars left, and Dirty and West 6th are mostly a college crowd.</span></li>
         <li><b>Late-night sweets</b><span>Insomnia Cookies on East 6th is open until 3 AM on Fridays.</span></li>
         <li><b>Skip the Trail of Lights</b><span>It doesn't open until Dec 10. Dec 4 is only a limited-capacity preview party.</span></li>
       </ul>
@@ -403,7 +429,7 @@ footer li{margin:3px 0}
 <section id="know">
   <h2>Good to know</h2>
   <div class="know">
-    <div><b>Weather</b><span>Early December averages about 64°F during the day and 42°F at night, with a low chance of rain. Bring a jacket for the nights out.</span></div>
+    <div><b>Weather</b><span>Early forecasts (as of Nov 30) show Friday sunny and around 72°F, and Saturday overcast and around 70°F with a chance of showers late. Nights drop to about 50°F, so bring a jacket. Check again Thursday.</span></div>
     <div><b>Drives</b><span>New Braunfels to AUS is about 50 minutes, and to downtown San Antonio about 35.</span></div>
     <div><b>Getting around</b><span>Friday everyone sleeps at the Airbnb, so leave the cars in its driveway and take rideshares. Saturday, Puneeth and Alaina drive.</span></div>
     <div><b>Sunday is early</b><span>The first airport run leaves at about 5:00 AM, so keep Saturday reasonable.</span></div>
@@ -415,6 +441,7 @@ footer li{margin:3px 0}
       <li>Who sleeps where at the Airbnb: four full-size beds for seven people</li>
       <li>Book a dog walker for Sherman while you're in Austin late on Friday night</li>
       <li>Flight numbers for Yash and Mahi and for Shreyas, for tracking delays</li>
+      <li>Everyone votes on Saturday afternoon</li>
     </ul>
   </div>
 </section>
@@ -430,10 +457,92 @@ footer li{margin:3px 0}
     <li><a href="https://satxtoday.6amcity.com/city-guide/live/vegan-and-vegetarian-eats-in-san-antonio-tx">Vegan and vegetarian eats in San Antonio, SATX Today</a></li>
     <li><a href="https://www.visitsanantonio.com/holidays/holiday-lights/">San Antonio holiday lights, Visit San Antonio</a></li>
     <li><a href="https://www.airbnb.com/rooms/1090025945233203833">Austin Airbnb listing and booking confirmation</a></li>
-    <li><a href="https://weatheronthisday.com/78130/12/5">New Braunfels weather on Dec 5</a></li>
+    <li><a href="https://www.timeanddate.com/weather/usa/austin/ext">Austin 14-day forecast, timeanddate.com</a></li>
+    <li><a href="https://www.timeout.com/austin/bars/Whislers">Whisler's</a>, <a href="https://timeout.com/austin/bars/zilker-brewing-company">Zilker Brewing</a> and <a href="https://www.timeout.com/austin/bars/lazarus-brewing-company">Lazarus Brewing</a>, Time Out Austin</li>
+    <li><a href="https://www.theinfatuation.com/austin/guides/best-east-6th-street-bars">Best East 6th Street bars, The Infatuation</a></li>
+    <li><a href="https://austinot.com/best-arcades-in-austin-tx">Emerald Tavern hours, The Austinot</a></li>
+    <li><a href="https://austinot.com/top-events-in-austin-december-4-december-6-2026">Austin events Dec 4–6, The Austinot</a> (Wino Fest)</li>
+    <li><a href="https://naturalbridgecaverns.com/frequently-asked-questions/">Natural Bridge Caverns</a> and <a href="https://www.tourtexas.com/attractions/natural-bridge-caverns-san-antonio-hours-ticket-prices">tour hours, Tour Texas</a></li>
+    <li><a href="https://www.visitsanantonio.com/blog/post/your-guide-to-san-antonio-shopping/">Holidays on Jones and La Villita markets, Visit San Antonio</a></li>
     <li>Dessert and restaurant hours from Google Maps listings, October 2026</li>
   </ul>
 </footer>
 </main>
+
+<script type="module">
+// Saturday-afternoon vote. One doc per voter in `birthdayPoll`, keyed by their email.
+// The Firestore rules decide who can vote; this page only shows the result.
+import { db, collection, doc, onSnapshot, setDoc, serverTimestamp, startGate, denied, isDenied } from '/shared/firebase.js';
+
+var OPTIONS = [
+  { id: 'wino', t: 'Austin Wino Fest', d: 'Stay in Austin after bagels. 40+ wines to taste at Print Press, 1209 E Cesar Chavez, noon to 8 PM. From $40, 21+.' },
+  { id: 'caverns', t: 'Natural Bridge Caverns', d: 'Guided tour of Texas’s largest show cave, between New Braunfels and San Antonio, so it’s on the way to dinner. About $25–30; the last tours go down around 3–4 PM.' },
+  { id: 'gruene', t: 'Gruene stroll and wine tasting', d: 'Ten minutes from home: old-town shops and a tasting at The Grapevine.' },
+  { id: 'sa', t: 'Head to San Antonio early', d: 'The free Holidays on Jones market at the San Antonio Museum of Art, or the holiday market at La Villita, then the Pearl before dinner.' },
+  { id: 'home', t: 'Hang out at home', d: 'Board games and downtime in New Braunfels before the night out.' }
+];
+
+var me = null, votes = [], unsub = null, saveTimer = null;
+var list = document.getElementById('opts'), status = document.getElementById('pollStatus');
+
+function firstName(u) {
+  var n = (u.displayName || '').trim().split(/\s+/)[0];
+  return n || String(u.email || '').split('@')[0];
+}
+function myPicks() {
+  var mine = votes.filter(function (v) { return v.id === me.key; })[0];
+  return mine ? mine.picks || [] : null;
+}
+
+function render() {
+  var picks = myPicks();
+  var voters = votes.filter(function (v) { return (v.picks || []).length; });
+  var counts = OPTIONS.map(function (o) { return voters.filter(function (v) { return v.picks.indexOf(o.id) >= 0; }); });
+  var max = Math.max.apply(null, counts.map(function (c) { return c.length; }).concat([0]));
+  list.textContent = '';
+  OPTIONS.forEach(function (o, i) {
+    var li = document.createElement('li');
+    li.className = 'vopt' + (max > 0 && counts[i].length === max ? ' lead' : '');
+    var lab = document.createElement('label');
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o.id;
+    cb.checked = !!picks && picks.indexOf(o.id) >= 0;
+    cb.addEventListener('change', save);
+    var body = document.createElement('span');
+    var b = document.createElement('b'); b.textContent = o.t; body.appendChild(b);
+    var d = document.createElement('span'); d.className = 'd'; d.textContent = o.d; body.appendChild(d);
+    var tally = document.createElement('span'); tally.className = 'tally';
+    var names = counts[i].map(function (v) { return v.name; });
+    tally.textContent = names.length ? names.length + (names.length === 1 ? ' vote: ' : ' votes: ') + names.join(', ') : 'No votes yet';
+    var meter = document.createElement('span'); meter.className = 'meter'; meter.setAttribute('aria-hidden', 'true');
+    var bar = document.createElement('i'); bar.style.width = voters.length ? (counts[i].length / voters.length * 100) + '%' : '0'; meter.appendChild(bar);
+    body.appendChild(tally); body.appendChild(meter);
+    lab.appendChild(cb); lab.appendChild(body); li.appendChild(lab); list.appendChild(li);
+  });
+  if (!status.dataset.flash) status.textContent = voters.length ? voters.length + (voters.length === 1 ? ' person has' : ' people have') + ' voted' : 'Be the first to vote';
+}
+
+function save() {
+  var picks = Array.prototype.map.call(list.querySelectorAll('input:checked'), function (c) { return c.value; });
+  clearTimeout(saveTimer);
+  setDoc(doc(db, 'birthdayPoll', me.key), { name: me.name, picks: picks, at: serverTimestamp() })
+    .then(function () {
+      status.dataset.flash = '1'; status.textContent = 'Saved'; status.className = 'saved';
+      saveTimer = setTimeout(function () { delete status.dataset.flash; status.className = ''; render(); }, 1800);
+    })
+    .catch(function (e) { if (isDenied(e)) denied(); else { status.textContent = 'Couldn’t save. Check your connection and try again.'; console.error(e); } });
+}
+
+startGate({
+  onSignedIn: function (u) {
+    me = { key: String(u.email || '').toLowerCase(), name: firstName(u) };
+    if (unsub) unsub();
+    unsub = onSnapshot(collection(db, 'birthdayPoll'), function (snap) {
+      var arr = []; snap.forEach(function (d) { var v = d.data(); v.id = d.id; arr.push(v); });
+      votes = arr; render();
+    }, function (e) { if (isDenied(e)) denied(); else console.error(e); });
+  },
+  onSignedOut: function () { if (unsub) unsub(); unsub = null; votes = []; }
+});
+</script>
 </body>
 </html>
