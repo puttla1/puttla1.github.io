@@ -202,7 +202,8 @@ body[data-auth="in"] .guest [data-show="in"],body[data-auth="denied"] .guest [da
 .fl-form label{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--muted)}
 .fl-form input{display:block;width:100%;min-width:0;margin-top:4px;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .fl-form input:focus-visible{outline:2px solid var(--ember);outline-offset:1px;border-color:transparent}
-.fl-form .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl-form .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media (max-width:360px){.fl-form .pair{grid-template-columns:minmax(0,1fr)}}
 .fl-form .wide{grid-column:1/-1}
 .fl-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .fl-list{margin-top:20px;border-top:1px solid var(--line)}
@@ -236,7 +237,7 @@ footer li{margin:3px 0}
   <div class="hero-in">
     <h1>Puneeth's birthday weekend</h1>
     <p class="dates">Thursday, Dec 3 – Sunday, Dec 6</p>
-    <p class="lede">Home base is Puneeth and Alaina's place in New Braunfels, plus one night at an Airbnb in Austin. A night out in Austin, some time in between at Puneeth and Alaina's place, and a night out in San Antonio</p>
+    <p class="lede">Home base is Puneeth and Alaina's place in New Braunfels, plus one night at an Airbnb in Austin. A night out in Austin, some time in between at Puneeth and Alaina's place, and a night out in San Antonio.</p>
 
     <svg class="corridor" viewBox="0 0 860 190" role="img" aria-labelledby="corr-t">
       <title id="corr-t">The I-35 corridor: Austin is about 50 minutes north of New Braunfels, San Antonio is about 35 minutes south.</title>
@@ -313,7 +314,7 @@ footer li{margin:3px 0}
           <label for="inFlight">Flight number<input type="text" id="inFlight" maxlength="40" placeholder="e.g. UA 1234"></label>
           <label for="inFrom">Flying from<input type="text" id="inFrom" maxlength="40" placeholder="e.g. Newark"></label>
           <div class="pair">
-            <label for="inDate">Lands on<input type="date" id="inDate" min="2026-12-01" max="2026-12-06"></label>
+            <label for="inDate">Lands on<input type="date" id="inDate" min="2026-11-25" max="2026-12-10"></label>
             <label for="inTime">Lands at<input type="time" id="inTime"></label>
           </div>
         </fieldset>
@@ -322,7 +323,7 @@ footer li{margin:3px 0}
           <label for="outFlight">Flight number<input type="text" id="outFlight" maxlength="40" placeholder="e.g. UA 5678"></label>
           <label for="outTo">Flying to<input type="text" id="outTo" maxlength="40" placeholder="e.g. Newark"></label>
           <div class="pair">
-            <label for="outDate">Leaves on<input type="date" id="outDate" min="2026-12-04" max="2026-12-10"></label>
+            <label for="outDate">Leaves on<input type="date" id="outDate" min="2026-11-25" max="2026-12-15"></label>
             <label for="outTime">Takes off at<input type="time" id="outTime"></label>
           </div>
         </fieldset>
@@ -642,7 +643,8 @@ function renderFlights() {
   });
   if (!formFilled) {
     var mine = flights.filter(function (f) { return f.id === me.key; })[0];
-    if (mine) FL_FIELDS.forEach(function (k) { document.getElementById(k).value = mine[k] || ''; });
+    FL_FIELDS.forEach(function (k) { document.getElementById(k).value = mine && mine[k] || ''; });
+    flStatus.textContent = ''; flStatus.className = '';
     formFilled = true;
   }
 }
