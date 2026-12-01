@@ -394,7 +394,7 @@ footer li{margin:3px 0}
       <li><time>1:30 PM</time><div><p class="what">Lunch at Mission Burger Co. in Mueller</p><p class="detail">All plant-based, so the vegetarians can order anything. Open 11 AM–11 PM daily.</p></div></li>
       <li><time>2:45 PM</time><div><p class="what">South Congress and Lady Bird Lake</p><p class="detail">Our outdoor activity for the weekend. Go before check-in, since the sun sets around 5:30.</p><p class="detail"><b>If it rains:</b> Emerald Tavern, Austin's original board game cafe, at 9012 Research Blvd in north Austin. It's about 15 minutes from Mueller and open from 11 AM on Fridays, with beer, wine and pub food.</p></div></li>
       <li><time>4:30 PM</time><div><p class="what">Check in at the Airbnb</p><p class="detail">6002 Palm Circle, East Austin. Check-in opens at 4:00. Park, drop bags and get ready for the night.</p></div></li>
-      <li><time>Evening</time><div><p class="what">Night out in Austin</p><p class="detail">Dinner on the East Side, then the East 6th bars below: Whisler's, Zilker Brewing, Lazarus Brewing and LoLo are all within a few blocks of each other. Everyone sleeps at the Airbnb, so take rideshares and nobody has to drive. Limit Shreyas to 3 drinks so he will be alive the next day.</p></div></li>
+      <li><time>Evening</time><div><p class="what">Night out in Austin</p><p class="detail">Dinner on the East Side (the group picks in the <a href="#dinner-vote">dinner vote</a> below), then the East 6th bars: Whisler's, Zilker Brewing, Lazarus Brewing and LoLo are all within a few blocks of each other. Everyone sleeps at the Airbnb, so take rideshares and nobody has to drive. Limit Shreyas to 3 drinks so he will be alive the next day.</p></div></li>
     </ul>
   </article>
 
@@ -421,6 +421,29 @@ footer li{margin:3px 0}
   </article>
 </section>
 
+<section id="dinner-vote">
+  <h2>Vote: Friday dinner</h2>
+  <p class="intro">Check every place you'd be happy with. <b>Vote by Tuesday night, Dec 1,</b> so Puneeth can book a table for seven on Wednesday morning. All five are only in Austin.</p>
+  <div class="poll guest" data-poll="dinner">
+    <div data-show="loading"><p class="intro" style="margin:0">Loading the vote…</p></div>
+    <div data-show="out" class="gate">
+      <p>Sign in with Google to vote and see what everyone picked.</p>
+      <button class="btn primary js-signin" type="button">Sign in with Google</button>
+    </div>
+    <div data-show="denied" class="gate">
+      <p><span class="who"></span> isn't on the guest list for the votes yet. Text Puneeth the Google account you'd like to use, or try a different one.</p>
+      <button class="btn js-signout" type="button">Use a different account</button>
+    </div>
+    <div data-show="in">
+      <ul class="opts" id="optsDinner"></ul>
+      <div class="poll-foot">
+        <span id="pollStatusDinner" aria-live="polite"></span>
+        <span>Signed in as <span class="who"></span> · <button class="linkish js-signout" type="button">Sign out</button></span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="vote">
   <h2>Vote: Saturday afternoon</h2>
   <p class="intro">Check everything you'd be happy doing. You can change your picks until Friday.</p>
@@ -431,7 +454,7 @@ footer li{margin:3px 0}
       <button class="btn primary js-signin" type="button">Sign in with Google</button>
     </div>
     <div data-show="denied" class="gate">
-      <p><span class="who"></span> isn't on the guest list for the vote yet. Text Puneeth the Google account you'd like to use, or try a different one.</p>
+      <p><span class="who"></span> isn't on the guest list for the votes yet. Text Puneeth the Google account you'd like to use, or try a different one.</p>
       <button class="btn js-signout" type="button">Use a different account</button>
     </div>
     <div data-show="in">
@@ -511,6 +534,7 @@ footer li{margin:3px 0}
       <li>Who sleeps where at the Airbnb: four full-size beds for seven people</li>
       <li>Book a dog walker for Sherman while you're in Austin late on Friday night</li>
       <li>Flight numbers for Yash and Mahi and for Shreyas, for tracking delays. They can add them under <a href="#flights">Your flights</a></li>
+      <li>Everyone votes on Friday dinner by Tuesday night, then book a table for seven Wednesday morning</li>
       <li>Everyone votes on Saturday afternoon</li>
     </ul>
   </div>
@@ -540,43 +564,52 @@ footer li{margin:3px 0}
 </main>
 
 <script type="module">
-// Saturday-afternoon vote (`birthdayPoll`) and guests' flights (`birthdayFlights`), one doc per guest keyed by their email.
+// Friday-dinner and Saturday-afternoon votes (`birthdayPoll`, fields `dinner` and `picks`) and guests' flights (`birthdayFlights`), one doc per guest keyed by their email.
 // The Firestore rules decide who can vote; this page only shows the result.
 import { db, collection, doc, onSnapshot, setDoc, serverTimestamp, startGate, denied, isDenied } from '/shared/firebase.js';
 
-var OPTIONS = [
-  { id: 'wino', t: 'Austin Wino Fest', d: 'Stay in Austin after bagels. 40+ wines to taste at Print Press, 1209 E Cesar Chavez, noon to 8 PM. From $40, 21+.' },
-  { id: 'caverns', t: 'Natural Bridge Caverns', d: 'Guided tour of Texas’s largest show cave, between New Braunfels and San Antonio, so it’s on the way to dinner. About $25–30; the last tours go down around 3–4 PM.' },
-  { id: 'gruene', t: 'Gruene stroll and wine tasting', d: 'Ten minutes from home: old-town shops and a tasting at The Grapevine.' },
-  { id: 'sa', t: 'Head to San Antonio early', d: 'The free Holidays on Jones market at the San Antonio Museum of Art, or the holiday market at La Villita, then the Pearl before dinner.' },
-  { id: 'home', t: 'Hang out at home', d: 'Board games and downtime in New Braunfels before the night out.' }
+var POLLS = [
+  { field: 'dinner', list: 'optsDinner', status: 'pollStatusDinner', options: [
+    { id: 'kemuri', t: 'Kemuri Tatsu-Ya', d: 'Japanese izakaya meets Texas barbecue, on E 2nd St, a short ride from the bars. About $40–70 a person. Smoked-meat platters for the table, and vegan dishes like smoked eggplant with miso.' },
+    { id: 'suerte', t: 'Suerte', d: 'Modern Mexican built on house-made heirloom corn masa, at 1800 E 6th St, steps from Whisler’s. Michelin-listed. About $40–80 a person.' },
+    { id: 'canje', t: 'Canje', d: 'Guyanese and Caribbean cooking at 1914 E 6th St, No. 3 on Food & Wine’s 2026 list. The splurge: budget up to about $110–130 a person.' },
+    { id: 'ezov', t: 'Ezov', d: 'Eastern Mediterranean mezze and sharing plates from the Emmer & Rye team. The easiest menu for the vegetarians.' },
+    { id: 'lichas', t: 'Licha’s Cantina', d: 'Food from the interior of México on East 6th, with a big list of tequilas and mezcals. Moderate prices and a casual room.' }
+  ] },
+  { field: 'picks', list: 'opts', status: 'pollStatus', options: [
+    { id: 'wino', t: 'Austin Wino Fest', d: 'Stay in Austin after bagels. 40+ wines to taste at Print Press, 1209 E Cesar Chavez, noon to 8 PM. From $40, 21+.' },
+    { id: 'caverns', t: 'Natural Bridge Caverns', d: 'Guided tour of Texas’s largest show cave, between New Braunfels and San Antonio, so it’s on the way to dinner. About $25–30; the last tours go down around 3–4 PM.' },
+    { id: 'gruene', t: 'Gruene stroll and wine tasting', d: 'Ten minutes from home: old-town shops and a tasting at The Grapevine.' },
+    { id: 'sa', t: 'Head to San Antonio early', d: 'The free Holidays on Jones market at the San Antonio Museum of Art, or the holiday market at La Villita, then the Pearl before dinner.' },
+    { id: 'home', t: 'Hang out at home', d: 'Board games and downtime in New Braunfels before the night out.' }
+  ] }
 ];
+POLLS.forEach(function (p) { p.listEl = document.getElementById(p.list); p.statusEl = document.getElementById(p.status); p.timer = null; });
 
-var me = null, votes = [], unsub = null, saveTimer = null, flights = [], unsubFl = null, formFilled = false;
-var list = document.getElementById('opts'), status = document.getElementById('pollStatus');
+var me = null, votes = [], unsub = null, flights = [], unsubFl = null, formFilled = false;
 
 function firstName(u) {
   var n = (u.displayName || '').trim().split(/\s+/)[0];
   return n || String(u.email || '').split('@')[0];
 }
-function myPicks() {
+function myPicks(field) {
   var mine = votes.filter(function (v) { return v.id === me.key; })[0];
-  return mine ? mine.picks || [] : null;
+  return mine ? mine[field] || [] : null;
 }
 
-function render() {
-  var picks = myPicks();
-  var voters = votes.filter(function (v) { return (v.picks || []).length; });
-  var counts = OPTIONS.map(function (o) { return voters.filter(function (v) { return v.picks.indexOf(o.id) >= 0; }); });
+function renderPoll(p) {
+  var picks = myPicks(p.field), list = p.listEl, status = p.statusEl;
+  var voters = votes.filter(function (v) { return (v[p.field] || []).length; });
+  var counts = p.options.map(function (o) { return voters.filter(function (v) { return v[p.field].indexOf(o.id) >= 0; }); });
   var max = Math.max.apply(null, counts.map(function (c) { return c.length; }).concat([0]));
   list.textContent = '';
-  OPTIONS.forEach(function (o, i) {
+  p.options.forEach(function (o, i) {
     var li = document.createElement('li');
     li.className = 'vopt' + (max > 0 && counts[i].length === max ? ' lead' : '');
     var lab = document.createElement('label');
     var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o.id;
     cb.checked = !!picks && picks.indexOf(o.id) >= 0;
-    cb.addEventListener('change', save);
+    cb.addEventListener('change', function () { save(p); });
     var body = document.createElement('span');
     var b = document.createElement('b'); b.textContent = o.t; body.appendChild(b);
     var d = document.createElement('span'); d.className = 'd'; d.textContent = o.d; body.appendChild(d);
@@ -590,16 +623,18 @@ function render() {
   });
   if (!status.dataset.flash) status.textContent = voters.length ? voters.length + (voters.length === 1 ? ' person has' : ' people have') + ' voted' : 'Be the first to vote';
 }
+function render() { POLLS.forEach(renderPoll); }
 
-function save() {
-  var picks = Array.prototype.map.call(list.querySelectorAll('input:checked'), function (c) { return c.value; });
-  clearTimeout(saveTimer);
-  setDoc(doc(db, 'birthdayPoll', me.key), { name: me.name, picks: picks, at: serverTimestamp() })
+function save(p) {
+  var picks = Array.prototype.map.call(p.listEl.querySelectorAll('input:checked'), function (c) { return c.value; });
+  var data = { name: me.name, at: serverTimestamp() }; data[p.field] = picks;
+  clearTimeout(p.timer);
+  setDoc(doc(db, 'birthdayPoll', me.key), data, { merge: true })
     .then(function () {
-      status.dataset.flash = '1'; status.textContent = 'Saved'; status.className = 'saved';
-      saveTimer = setTimeout(function () { delete status.dataset.flash; status.className = ''; render(); }, 1800);
+      p.statusEl.dataset.flash = '1'; p.statusEl.textContent = 'Saved'; p.statusEl.className = 'saved';
+      p.timer = setTimeout(function () { delete p.statusEl.dataset.flash; p.statusEl.className = ''; renderPoll(p); }, 1800);
     })
-    .catch(function (e) { if (isDenied(e)) denied(); else { status.textContent = 'Couldn’t save. Check your connection and try again.'; console.error(e); } });
+    .catch(function (e) { if (isDenied(e)) denied(); else { p.statusEl.textContent = 'Couldn’t save. Check your connection and try again.'; console.error(e); } });
 }
 
 /* ---------- flights ---------- */
