@@ -196,6 +196,7 @@ body[data-auth="in"] .guest [data-show="in"],body[data-auth="denied"] .guest [da
 
 /* Guests' flights */
 .fl-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fl-form[hidden]{display:none}
 @media (max-width:620px){.fl-form{grid-template-columns:1fr}}
 .fl-form fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0;min-width:0;background:var(--bg)}
 .fl-form legend{font-weight:600;padding:0 6px}
@@ -212,6 +213,7 @@ body[data-auth="in"] .guest [data-show="in"],body[data-auth="denied"] .guest [da
 .fl-row b{font-weight:600}
 .fl-row .k{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .fl-row .none{color:var(--muted)}
+.fl-row .src{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 @media (max-width:620px){.fl-row{grid-template-columns:1fr}}
 
 /* Need to know */
@@ -308,6 +310,7 @@ footer li{margin:3px 0}
       <button class="btn js-signout" type="button">Use a different account</button>
     </div>
     <div data-show="in">
+      <p class="intro" id="hostNote" hidden style="margin:0">Guests add or update their own flights here. Everyone who's coming in is listed below.</p>
       <form class="fl-form" id="flForm" autocomplete="off">
         <fieldset>
           <legend>Getting to Austin</legend>
@@ -601,6 +604,17 @@ function save() {
 
 /* ---------- flights ---------- */
 var FL_FIELDS = ['inFlight', 'inFrom', 'inDate', 'inTime', 'outFlight', 'outTo', 'outDate', 'outTime', 'flNote'];
+// Puneeth and Alaina host, so they don't enter flights.
+var HOSTS = ['puneeth.uttla@gmail.com', 'alaina.milam@gmail.com', 'kiwiluver75@gmail.com'];
+// What we already know from the group chat. A guest's own saved entry replaces theirs.
+var KNOWN = {
+  'singh007.yash@gmail.com': { name: 'Yash', inDate: '2026-12-03', inTime: '21:30', outDate: '2026-12-06', outTime: '07:20' },
+  'mahathi.tadikonda@gmail.com': { name: 'Mahi', inDate: '2026-12-03', inTime: '21:30', outDate: '2026-12-06', outTime: '07:20' },
+  'sgbasketball3@gmail.com': { name: 'Shreyas', inDate: '2026-12-03', inTime: '23:30', outDate: '2026-12-06', outTime: '13:00' },
+  'hariank3k@gmail.com': { name: 'Hariank', inFrom: 'Newark (EWR)', inDate: '2026-12-04', inTime: '11:59', outTo: 'Newark (EWR)', outDate: '2026-12-06', outTime: '07:20' },
+  '4newton@gmail.com': { name: 'Newton', inFlight: 'DL 4948 / DL 2011', inFrom: 'Allentown (ABE) via Atlanta', inDate: '2026-12-04', inTime: '12:45',
+    outFlight: 'DL 2104 / DL 5085', outTo: 'Allentown (ABE) via Atlanta', outDate: '2026-12-06', outTime: '15:05' }
+};
 var flForm = document.getElementById('flForm'), flStatus = document.getElementById('flStatus'), flList = document.getElementById('flList');
 var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function fmtWhen(d, t) {
@@ -630,19 +644,23 @@ function legEl(label, flight, place, d, t) {
 }
 function renderFlights() {
   flList.textContent = '';
-  var rows = flights.slice().sort(function (a, b) { return ((a.inDate || '9') + (a.inTime || '')).localeCompare((b.inDate || '9') + (b.inTime || '')); });
+  var saved = {}; flights.forEach(function (f) { saved[f.id] = f; });
+  var all = Object.keys(KNOWN).map(function (k) { return saved[k] || Object.assign({ id: k, fromNotes: true }, KNOWN[k]); });
+  flights.forEach(function (f) { if (!KNOWN[f.id] && HOSTS.indexOf(f.id) < 0) all.push(f); });
+  var rows = all.sort(function (a, b) { return ((a.inDate || '9') + (a.inTime || '')).localeCompare((b.inDate || '9') + (b.inTime || '')); });
   if (!rows.length) { var p = document.createElement('p'); p.className = 'intro'; p.textContent = 'Nobody has added flights yet.'; flList.appendChild(p); }
   rows.forEach(function (f) {
     var row = document.createElement('div'); row.className = 'fl-row';
     var who = document.createElement('div'); var nb = document.createElement('b'); nb.textContent = f.name || f.id; who.appendChild(nb);
     if (f.flNote) { var nt = document.createElement('span'); nt.className = 'k'; nt.style.fontWeight = '400'; nt.textContent = f.flNote; who.appendChild(nt); }
+    var src = document.createElement('span'); src.className = 'src'; src.textContent = f.fromNotes ? 'From the group chat' : 'Added by ' + (f.name || 'them'); who.appendChild(src);
     row.appendChild(who);
     row.appendChild(legEl('Lands in Austin', f.inFlight, f.inFrom ? 'From ' + f.inFrom : '', f.inDate, f.inTime));
     row.appendChild(legEl('Leaves Austin', f.outFlight, f.outTo ? 'To ' + f.outTo : '', f.outDate, f.outTime));
     flList.appendChild(row);
   });
   if (!formFilled) {
-    var mine = flights.filter(function (f) { return f.id === me.key; })[0];
+    var mine = flights.filter(function (f) { return f.id === me.key; })[0] || KNOWN[me.key];
     FL_FIELDS.forEach(function (k) { document.getElementById(k).value = mine && mine[k] || ''; });
     flStatus.textContent = ''; flStatus.className = '';
     formFilled = true;
@@ -668,6 +686,9 @@ startGate({
     }, function (e) { if (isDenied(e)) denied(); else console.error(e); });
     if (unsubFl) unsubFl();
     formFilled = false;
+    var host = HOSTS.indexOf(me.key) >= 0;
+    flForm.hidden = host;
+    document.getElementById('hostNote').hidden = !host;
     unsubFl = onSnapshot(collection(db, 'birthdayFlights'), function (snap) {
       var arr = []; snap.forEach(function (d) { var v = d.data(); v.id = d.id; arr.push(v); });
       flights = arr; renderFlights();
