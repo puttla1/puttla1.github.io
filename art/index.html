@@ -194,7 +194,8 @@ const ORDER = ['vermeer', 'fabritius', 'church', 'bierstadt'];
 const STATUS = { stolen: 'Stolen in 1990', disputed: 'Disputed attribution', attributed: 'Attributed', private: 'Private collection' };
 // Everyone sees Puneeth's checkmarks; only Puneeth can change them (the Firestore rules enforce this too).
 const OWNER = 'puneeth.uttla@gmail.com';
-const canEdit = () => !!user && (user.email || '').toLowerCase() === OWNER;
+const OWNER_ACCOUNTS = [OWNER, 'kiwiluver75@gmail.com'];  // both are Puneeth's
+const canEdit = () => !!user && OWNER_ACCOUNTS.includes((user.email || '').toLowerCase());
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
