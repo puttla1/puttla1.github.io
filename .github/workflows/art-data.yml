@@ -1,0 +1,23 @@
+# Refreshes the Wikidata snapshot behind puneeth-alaina.com/art (see tools/art/fetch.py).
+# Runs when the fetch script changes, or by hand from the Actions tab.
+name: Art tracker data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/art/fetch.py', '.github/workflows/art-data.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/art/fetch.py
+      - name: Commit the snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/art/raw
+          git diff --cached --quiet || (git commit -m "Art tracker: refresh Wikidata snapshot" && git pull --rebase && git push)
