@@ -326,6 +326,10 @@ function renderRoom() {
 }
 
 function render() { if (DATA) renderRoom(); }
+window.addEventListener('hashchange', () => {
+  const r = location.hash.slice(1);
+  if (ARTISTS[r] && r !== ui.room) { ui.room = r; save(); q = ''; render(); }
+});
 
 // Events (delegated, since the room re-renders).
 document.addEventListener('click', e => {
