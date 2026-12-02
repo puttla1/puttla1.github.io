@@ -118,6 +118,16 @@ h1{font-family:var(--f-serif);font-weight:500;font-size:clamp(40px,7.5vw,76px);l
 .seen:hover{border-color:var(--label-muted)}
 .seen[aria-pressed="true"]{border-color:var(--dot);color:var(--dot)}
 .seen[aria-pressed="true"]::before{background:var(--dot);border-color:var(--dot)}
+.seennote{margin:8px 0 0;font-family:var(--f-serif);font-style:italic;font-size:14.5px;color:var(--label-muted)}
+.seenform{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--label-line);display:grid;gap:10px}
+.seenform label{display:grid;gap:4px;font-size:12.5px;font-weight:500;color:var(--label-muted)}
+.seenform input{font:inherit;font-size:15px;color:var(--label-ink);background:transparent;border:1px solid var(--label-line);border-radius:6px;padding:7px 9px;width:100%;min-width:0}
+.seenform input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.seenform .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seenform .save{background:var(--label-ink);color:var(--label);border:0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.seenform .cancel{background:none;border:0;padding:0;font-size:13px;color:var(--label-ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--label-line)}
+.seenform .unmark{margin-left:auto;background:none;border:0;padding:0;font-size:13px;color:var(--dot);cursor:pointer}
+.seenform .hint{margin:0;font-size:12px;color:var(--label-muted)}
 .sticker{position:absolute;top:12px;right:12px;width:14px;height:14px;border-radius:50%;background:var(--dot);box-shadow:0 1px 1px rgba(0,0,0,.25)}
 .work.flash .label{animation:flash 1.2s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 1px 1px rgba(0,0,0,.08)}}
@@ -180,7 +190,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const thumb = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
 
-let DATA, M, user = null, seen = {}, unsub = null;
+let DATA, M, user = null, seen = {}, unsub = null, editing = null;
 const ui = load('art.ui', { room: 'vermeer', show: 'all', view: 'museum', hl: false, studies: true });
 const hashRoom = location.hash.slice(1);
 if (ARTISTS[hashRoom]) ui.room = hashRoom;
@@ -232,8 +242,29 @@ function labelHTML(p, { where = true } = {}) {
     ${tags.length ? `<p class="tags">${tags.join('')}</p>` : ''}
     ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
     <p class="links">${links.join('')}</p>
-    ${canSee ? `<button class="seen" type="button" data-id="${p.id}" aria-pressed="${isSeen}">${isSeen ? 'Seen' : 'Mark as seen'}</button>` : ''}
+    ${canSee ? seenHTML(p) : ''}
   </div>`;
+}
+
+const today = () => new Date().toLocaleDateString('en-CA');
+function nice(d) {
+  if (!d) return '';
+  const t = new Date(d + 'T12:00:00');
+  return isNaN(t) ? d : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function seenHTML(p) {
+  const s = seen[p.id];
+  if (!s) return `<button class="seen" type="button" data-act="mark" data-id="${p.id}" aria-pressed="false">Mark as seen</button>`;
+  if (editing === p.id) return `
+    <form class="seenform" data-id="${p.id}">
+      <label>Date you saw it <input type="date" name="d" value="${esc(s.d || '')}" max="${today()}"></label>
+      <label>Note <input type="text" name="n" maxlength="140" value="${esc(s.n || '')}" placeholder="Which trip, who you were with"></label>
+      <p class="hint">Leave the date blank if you don’t remember it.</p>
+      <div class="row"><button class="save" type="submit">Save</button><button class="cancel" type="button" data-act="cancel" data-id="${p.id}">Cancel</button>
+        <button class="unmark" type="button" data-act="unmark" data-id="${p.id}">Remove checkmark</button></div>
+    </form>`;
+  return `<button class="seen" type="button" data-act="edit" data-id="${p.id}" aria-pressed="true" title="Change the date or add a note">Seen${s.d ? ' ' + nice(s.d) : ''}</button>
+    ${s.n ? `<p class="seennote">${esc(s.n)}</p>` : ''}`;
 }
 
 function workHTML(p, where) {
@@ -340,7 +371,10 @@ document.addEventListener('click', e => {
   if (t.dataset.view) { ui.view = t.dataset.view; save(); render(); return; }
   if (t.dataset.jump) { jump(t.dataset.jump); return; }
   if (t.dataset.big) { openBig(t.dataset.big); return; }
-  if (t.classList.contains('seen')) { toggleSeen(t.dataset.id); return; }
+  if (t.dataset.act === 'mark') { markSeen(t.dataset.id); return; }
+  if (t.dataset.act === 'edit') { if (!user) { signIn(); return; } editing = t.dataset.id; refresh(editing, true); return; }
+  if (t.dataset.act === 'cancel') { editing = null; refresh(t.dataset.id); return; }
+  if (t.dataset.act === 'unmark') { unmarkSeen(t.dataset.id); return; }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'hl') { ui.hl = e.target.checked; save(); render(); }
@@ -381,25 +415,49 @@ function openBig(id) {
 $('#close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
-// Seen checkmarks: one Firestore doc per account, artSeen/{email}, field seen = { [paintingId]: 'YYYY-MM-DD' }.
-async function toggleSeen(id) {
-  if (!user) { document.querySelector('.js-signin')?.click(); return; }
-  const ref = doc(db, 'artSeen', user.email.toLowerCase());
-  const prev = seen[id], was = !!prev;
-  if (was) delete seen[id]; else seen[id] = new Date().toLocaleDateString('en-CA');
-  refreshAfterToggle(id);
-  try {
-    if (was) await updateDoc(ref, { ['seen.' + id]: deleteField() });
-    else await setDoc(ref, { seen: { [id]: seen[id] } }, { merge: true });
-  } catch (err) {
-    if (was) seen[id] = prev; else delete seen[id];
-    refreshAfterToggle(id);
-    if (isDenied(err)) denied(); else alert('Couldn’t save that. Check your connection and try again.');
-  }
+// Seen checkmarks: one Firestore doc per account, artSeen/{email}, field seen = { [paintingId]: { d: 'YYYY-MM-DD' or '', n: note } }.
+// (Older entries were just the date string; norm() reads both.)
+const norm = v => typeof v === 'string' ? { d: v, n: '' } : { d: (v && v.d) || '', n: (v && v.n) || '' };
+const signIn = () => document.querySelector('.js-signin')?.click();
+const seenRef = () => doc(db, 'artSeen', user.email.toLowerCase());
+function fail(err) { if (isDenied(err)) denied(); else alert('Couldn’t save that. Check your connection and try again.'); }
+
+async function markSeen(id) {
+  if (!user) { signIn(); return; }
+  seen[id] = { d: today(), n: '' };
+  refresh(id);
+  try { await setDoc(seenRef(), { seen: { [id]: seen[id] } }, { merge: true }); }
+  catch (err) { delete seen[id]; refresh(id); fail(err); }
 }
-function refreshAfterToggle(id) {
+async function saveSeen(id, d, n) {
+  const prev = seen[id];
+  seen[id] = { d, n }; editing = null;
+  refresh(id);
+  try { await setDoc(seenRef(), { seen: { [id]: { d, n } } }, { merge: true }); }
+  catch (err) { seen[id] = prev; refresh(id); fail(err); }
+}
+async function unmarkSeen(id) {
+  const prev = seen[id];
+  delete seen[id]; editing = null;
+  refresh(id);
+  try { await updateDoc(seenRef(), { ['seen.' + id]: deleteField() }); }
+  catch (err) { seen[id] = prev; refresh(id); fail(err); }
+}
+document.addEventListener('submit', e => {
+  const f = e.target.closest('.seenform');
+  if (!f) return;
+  e.preventDefault();
+  const d = f.elements.d.value, n = f.elements.n.value.trim().slice(0, 140);
+  if (d && d > today()) { f.elements.d.focus(); return; }
+  saveSeen(f.dataset.id, d, n);
+});
+function refresh(id, focus) {
   const y = window.scrollY; render(); window.scrollTo(0, y);
   if (dlg.open && dlg.dataset.id === id) openBig(id);
+  if (focus) {
+    const scope = dlg.open ? dlg : document.getElementById('w-' + id);
+    scope?.querySelector('.seenform input[name="d"]')?.focus({ preventScroll: true });
+  }
 }
 
 startGate({
@@ -408,10 +466,10 @@ startGate({
     document.querySelectorAll('.who-email').forEach(el => { el.textContent = u.email || ''; });
     if (unsub) unsub();
     unsub = onSnapshot(doc(db, 'artSeen', (u.email || '').toLowerCase()),
-      snap => { seen = (snap.exists() && snap.data().seen) || {}; render(); },
+      snap => { const raw = (snap.exists() && snap.data().seen) || {}; seen = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, norm(v)])); render(); },
       err => { if (isDenied(err)) denied(); });
   },
-  onSignedOut() { user = null; seen = {}; if (unsub) { unsub(); unsub = null; } render(); },
+  onSignedOut() { user = null; seen = {}; editing = null; if (unsub) { unsub(); unsub = null; } render(); },
 });
 
 fetch('/art/paintings.json').then(r => r.json()).then(d => { DATA = d; M = d.museums; render(); })

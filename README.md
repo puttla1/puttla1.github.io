@@ -88,7 +88,7 @@ match /links/{code} {
 
 ## Paintings to see (`art/`)
 
-Three tabs, one per artist (Vermeer, Frederic Edwin Church, Albert Bierstadt), each with every painting, its museum, photo, a short description for the best-known ones, and links to Wikipedia and the museum's page. Anyone can view it; checking a painting off needs a Google sign-in with one of the approved accounts. Each account's checkmarks are one Firestore doc, `artSeen/{email}`, with `seen` = `{ paintingId: "YYYY-MM-DD" }` (the date it was checked off). Painting ids are Wikidata ids, so keep them stable.
+Three tabs, one per artist (Vermeer, Frederic Edwin Church, Albert Bierstadt), each with every painting, its museum, photo, a short description for the best-known ones, and links to Wikipedia and the museum's page. Anyone can view it; checking a painting off needs a Google sign-in with one of the approved accounts. Each account's checkmarks are one Firestore doc, `artSeen/{email}`, with `seen` = `{ paintingId: { d: "YYYY-MM-DD" or "", n: note } }`. Tapping "Mark as seen" saves today's date; tapping the "Seen" pill lets you change the date (or leave it blank), add a note, or remove the checkmark. Entries saved before Dec 2026 as a bare date string are still read. Painting ids are Wikidata ids, so keep them stable.
 
 The list is `art/paintings.json`, built by `python3 tools/art/build.py` from:
 - `tools/art/raw/`: a Wikidata snapshot. GitHub can reach Wikidata and Claude's workspace can't, so the GitHub Action `.github/workflows/art-data.yml` runs `tools/art/fetch.py` and commits the snapshot. It runs when the fetch script changes, or by hand from the repo's Actions tab ("Art tracker data" → Run workflow).
