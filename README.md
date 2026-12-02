@@ -21,6 +21,7 @@ Each page lives in its own folder as `index.html`:
 | `weekends/index.html` | puneeth-alaina.com/weekends (one subfolder per weekend, e.g. `weekends/2026-10-17/`) |
 | `fitness/index.html` | puneeth-alaina.com/fitness (unlisted: not linked from the home page) |
 | `procore-financials/index.html` | puneeth-alaina.com/procore-financials |
+| `art/index.html` | puneeth-alaina.com/art (paintings to see; sign in to check off) |
 | `url/index.html` | puneeth-alaina.com/url (short links, sign-in to make; each link opens at puneeth-alaina.com/abcd) |
 
 To add a page: create `new-page-name/index.html` (a complete HTML document) and add a link to it in the root `index.html`.
@@ -47,7 +48,7 @@ For a static page that should only open for the approved Google accounts. The re
 
 ## Icons
 
-`icons/` holds the tab and home-screen icons: `amp` (home and misc pages), `check` (to-do), `basket` (grocery list), `calendar` (calendar), `plane` (trip pages), `apple` (food log), `venue` (wedding venues), `gift` (engagement gifts), `link` (short links). Each has an `.svg` for browser tabs, a `-32.png` fallback and a `-180.png` for iPhone home screens. New pages should link one in their `<head>`. `favicon.ico` at the root is the default for anything that doesn't.
+`icons/` holds the tab and home-screen icons: `amp` (home and misc pages), `check` (to-do), `basket` (grocery list), `calendar` (calendar), `plane` (trip pages), `apple` (food log), `venue` (wedding venues), `gift` (engagement gifts), `link` (short links), `frame` (paintings to see). Each has an `.svg` for browser tabs, a `-32.png` fallback and a `-180.png` for iPhone home screens. New pages should link one in their `<head>`. `favicon.ico` at the root is the default for anything that doesn't.
 
 ## Food log (`fitness/`)
 
@@ -84,3 +85,13 @@ match /links/{code} {
   allow get: if code.matches('[a-z]{4}');
 }
 ```
+
+## Paintings to see (`art/`)
+
+Three tabs, one per artist (Vermeer, Frederic Edwin Church, Albert Bierstadt), each with every painting, its museum, photo, a short description for the best-known ones, and links to Wikipedia and the museum's page. Anyone can view it; checking a painting off needs a Google sign-in with one of the approved accounts. Each account's checkmarks are one Firestore doc, `artSeen/{email}`, with `seen` = `{ paintingId: "YYYY-MM-DD" }` (the date it was checked off). Painting ids are Wikidata ids, so keep them stable.
+
+The list is `art/paintings.json`, built by `python3 tools/art/build.py` from:
+- `tools/art/raw/`: a Wikidata snapshot. GitHub can reach Wikidata and Claude's workspace can't, so the GitHub Action `.github/workflows/art-data.yml` runs `tools/art/fetch.py` and commits the snapshot. It runs when the fetch script changes, or by hand from the repo's Actions tab ("Art tracker data" → Run workflow).
+- `tools/art/curated.py`: the hand-written layer. `VERMEER` is the whole Vermeer catalogue (37 paintings; the stolen Concert and 3 disputed ones are shown but not counted). `DESC` has the Church and Bierstadt descriptions, `DATES` fixes a few dates, `SKIP` drops bad Wikidata items, and `MUSEUMS` gives each museum's display name and city (the build fails on a museum missing from it).
+
+Church and Bierstadt include only paintings Wikidata places in a public museum (plus the White House and the Capitol). Photos load from Wikimedia Commons.

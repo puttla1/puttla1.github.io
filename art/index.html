@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Paintings to see</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* Each artist is a gallery room with its own wall color. Paintings hang on the wall with a museum wall label
+   underneath; a painting you've seen gets a red dot sticker, and each room's progress is a row of those dots. */
+:root{
+  --dot:#D2232A;
+  --label:#FCFBF8; --label-ink:#1E1F22; --label-muted:#5E6168; --label-line:#E4E1DA;
+  --f-serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-sans:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wall:#DCE1E4; --ink:#18212E; --muted:#4D5866; --accent:#23408E; --rule:rgba(24,33,46,.16);
+}
+body[data-room="vermeer"]{--wall:#DCE1E4;--ink:#18212E;--muted:#4D5866;--accent:#23408E;--rule:rgba(24,33,46,.16)}
+body[data-room="church"]{--wall:#E7DCD8;--ink:#2A1F27;--muted:#62535C;--accent:#5B3A6E;--rule:rgba(42,31,39,.16)}
+body[data-room="bierstadt"]{--wall:#DCE0D2;--ink:#1D261F;--muted:#4F5B52;--accent:#2E5A44;--rule:rgba(29,38,31,.16)}
+@media (prefers-color-scheme: dark){
+  :root{--label:#25272B;--label-ink:#EDEBE6;--label-muted:#A9ACB2;--label-line:#34373C;--dot:#F0444B;color-scheme:dark}
+  body[data-room="vermeer"]{--wall:#151B23;--ink:#E6EAF0;--muted:#9AA6B5;--accent:#8EA8EE;--rule:rgba(230,234,240,.14)}
+  body[data-room="church"]{--wall:#1D171C;--ink:#EEE6EB;--muted:#AE9EA8;--accent:#C6A6DA;--rule:rgba(238,230,235,.14)}
+  body[data-room="bierstadt"]{--wall:#161B17;--ink:#E5ECE6;--muted:#9CAAA0;--accent:#8FC3A6;--rule:rgba(229,236,230,.14)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:var(--f-sans);font-size:16px;line-height:1.5;
+  transition:background-color .45s ease,color .45s ease}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+button{font:inherit;color:inherit}
+
+.wrap{max-width:1180px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + clamp(28px,6vw,56px)) clamp(16px,4vw,40px) 72px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.back{color:var(--muted);font-size:14px;text-decoration:none}
+.back:hover{color:var(--accent)}
+.acct{font-size:14px;color:var(--muted)}
+.acct [data-show]{display:none}
+body[data-auth="out"] .acct [data-show="out"],body[data-auth="in"] .acct [data-show="in"],
+body[data-auth="denied"] .acct [data-show="denied"]{display:inline}
+.linkbtn{background:none;border:0;padding:0;cursor:pointer;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+
+h1{font-family:var(--f-serif);font-weight:500;font-size:clamp(40px,7.5vw,76px);line-height:1;letter-spacing:-.015em;margin:22px 0 10px}
+.lede{font-family:var(--f-serif);font-style:italic;font-size:clamp(18px,2.4vw,22px);color:var(--muted);margin:0 0 28px;max-width:40ch}
+
+/* Rooms (tabs) */
+.rooms{display:flex;gap:clamp(18px,4vw,44px);border-bottom:1px solid var(--rule);margin:0 0 28px;overflow-x:auto;scrollbar-width:none}
+.rooms::-webkit-scrollbar{display:none}
+.room{background:none;border:0;padding:6px 0 12px;cursor:pointer;text-align:left;border-bottom:2px solid transparent;margin-bottom:-1px;flex:none}
+.room .nm{display:block;font-family:var(--f-serif);font-size:clamp(24px,4vw,34px);line-height:1.1;color:var(--muted)}
+.room .ct{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.room[aria-selected="true"]{border-bottom-color:var(--accent)}
+.room[aria-selected="true"] .nm{color:var(--ink)}
+.room:hover .nm{color:var(--ink)}
+
+/* Room intro and dot progress */
+.intro{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0 0 22px;max-width:760px}
+.artist{font-family:var(--f-serif);font-size:20px;margin:0}
+.artist span{color:var(--muted)}
+.about{color:var(--muted);margin:0;font-size:15px}
+.dots{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px;padding:0;list-style:none}
+.dots button{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted);background:transparent;padding:0;cursor:pointer;opacity:.55}
+.dots button.on{background:var(--dot);border-color:var(--dot);opacity:1}
+.dots button:hover{opacity:1}
+.tally{font-size:14px;color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
+.tally b{color:var(--ink);font-weight:600}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:26px 0 8px;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.search{flex:1 1 220px;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:1px solid var(--rule);background:color-mix(in srgb,var(--wall) 60%,#fff);color:var(--ink)}
+@media (prefers-color-scheme: dark){.search{background:color-mix(in srgb,var(--wall) 88%,#fff)}}
+.search::placeholder{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:8px 12px;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--wall)}
+.check{display:inline-flex;gap:7px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.check[hidden]{display:none}
+
+/* Groups */
+.group{margin:40px 0 0}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.ghead h2{font-family:var(--f-serif);font-weight:500;font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0}
+.ghead h2 small{font-family:var(--f-sans);font-size:14px;color:var(--muted);font-weight:400;margin-left:8px;white-space:nowrap}
+.ghead .gt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:44px 32px}
+
+/* A hung painting and its wall label */
+.work{display:flex;flex-direction:column;min-width:0}
+.hang{display:flex;align-items:center;justify-content:center;height:230px;margin:0 0 18px;padding:0;background:none;border:0;cursor:zoom-in}
+.hang img{max-width:100%;max-height:230px;width:auto;height:auto;display:block;
+  box-shadow:0 0 0 1px rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.18),0 14px 22px -10px rgba(0,0,0,.45);background:#bbb}
+.hang .noimg{width:72%;height:150px;border:6px double var(--rule);display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:10px}
+.label{position:relative;background:var(--label);color:var(--label-ink);padding:14px 16px 14px;border-radius:2px;font-size:13.5px;line-height:1.45;
+  box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.label h3{font-family:var(--f-serif);font-weight:500;font-size:18px;line-height:1.25;margin:0 0 2px;padding-right:22px}
+.label h3 cite{font-style:italic}
+.label .date{font-weight:400}
+.label .where{color:var(--label-muted);margin:0}
+.label .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.label .tag{font-size:12px;padding:1px 7px;border:1px solid var(--label-line);border-radius:999px;color:var(--label-muted)}
+.label .tag.warn{border-color:var(--dot);color:var(--dot)}
+.label .desc{margin:9px 0 0;font-family:var(--f-serif);font-size:15px;line-height:1.45}
+.label .links{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px}
+.label .links a{color:var(--label-ink);text-decoration-color:var(--label-line);text-underline-offset:3px}
+.label .links a:hover{text-decoration-color:currentColor}
+.seen{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;padding:7px 12px 7px 10px;border-radius:999px;border:1px solid var(--label-line);
+  background:transparent;color:var(--label-ink);font-size:13px;font-weight:500;cursor:pointer}
+.seen::before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid var(--label-muted)}
+.seen:hover{border-color:var(--label-muted)}
+.seen[aria-pressed="true"]{border-color:var(--dot);color:var(--dot)}
+.seen[aria-pressed="true"]::before{background:var(--dot);border-color:var(--dot)}
+.sticker{position:absolute;top:12px;right:12px;width:14px;height:14px;border-radius:50%;background:var(--dot);box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.work.flash .label{animation:flash 1.2s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 1px 1px rgba(0,0,0,.08)}}
+
+.empty{color:var(--muted);margin:40px 0;font-size:15px}
+.note{margin:56px 0 0;color:var(--muted);font-size:13px;max-width:70ch}
+.loading{color:var(--muted);margin:40px 0}
+
+/* Larger view */
+dialog{border:0;padding:0;max-width:min(1100px,96vw);width:100%;background:transparent;color:inherit}
+dialog::backdrop{background:rgba(12,12,14,.82)}
+.big{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center}
+.big img{max-width:100%;max-height:72vh;display:block;box-shadow:0 20px 40px -12px rgba(0,0,0,.6)}
+.big .label{width:min(560px,100%)}
+.close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.hang{height:auto;max-height:300px}.hang img{max-height:300px}}
+</style>
+<link rel="icon" href="/icons/frame.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/frame-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/frame-180.png">
+</head>
+<body data-room="vermeer" data-auth="loading">
+<main class="wrap">
+  <div class="top">
+    <a class="back" href="/">← All pages</a>
+    <p class="acct">
+      <span data-show="out"><button class="linkbtn js-signin" type="button">Sign in</button> to check off paintings</span>
+      <span data-show="in"><span class="who-email"></span> <button class="linkbtn js-signout" type="button">Sign out</button></span>
+      <span data-show="denied"><span class="who-email"></span> can’t save checkmarks. <button class="linkbtn js-signout" type="button">Use another account</button></span>
+    </p>
+  </div>
+
+  <h1>Paintings to see</h1>
+  <p class="lede">Every Vermeer, and as many Churches and Bierstadts as I can find.</p>
+
+  <nav class="rooms" role="tablist" aria-label="Artists" id="rooms"></nav>
+
+  <section id="room" role="tabpanel">
+    <p class="loading">Hanging the paintings…</p>
+  </section>
+
+  <p class="note">Vermeer’s list is the full catalogue. Church and Bierstadt are the paintings Wikidata lists in public museums, so a few may be missing or in storage; check the museum page before a trip. Photos from Wikimedia Commons.</p>
+</main>
+
+<dialog id="big" aria-label="Painting"><button class="close" type="button" id="close">Close</button><div class="big" id="bigin"></div></dialog>
+
+<script type="module">
+import { db, doc, onSnapshot, setDoc, updateDoc, startGate, denied, isDenied } from '/shared/firebase.js';
+import { deleteField } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
+
+const ARTISTS = {
+  vermeer:   { tab: 'Vermeer',   name: 'Johannes Vermeer',      life: '1632–1675', last: 'Vermeer' },
+  church:    { tab: 'Church',    name: 'Frederic Edwin Church', life: '1826–1900', last: 'Church' },
+  bierstadt: { tab: 'Bierstadt', name: 'Albert Bierstadt',      life: '1830–1902', last: 'Bierstadt' },
+};
+const ORDER = ['vermeer', 'church', 'bierstadt'];
+const STATUS = { stolen: 'Stolen in 1990', disputed: 'Disputed attribution', attributed: 'Attributed to Church' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const thumb = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+
+let DATA, M, user = null, seen = {}, unsub = null;
+const ui = load('art.ui', { room: 'vermeer', show: 'all', view: 'museum', hl: false, studies: true });
+const hashRoom = location.hash.slice(1);
+if (ARTISTS[hashRoom]) ui.room = hashRoom;
+let q = '';
+
+function load(k, d) { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch (e) { return d; } }
+function save() { try { localStorage.setItem('art.ui', JSON.stringify(ui)); } catch (e) {} }
+
+// Which paintings count toward the goal: for Vermeer, the accepted works you can visit.
+const counts = p => p.st !== 'stolen' && p.st !== 'disputed';
+const works = a => DATA.paintings.filter(p => p.a === a);
+
+function dims(p) {
+  if (!p.h || !p.w) return '';
+  const r = n => (Math.round(n * 10) / 10).toString();
+  const i = n => (Math.round(n / 2.54 * 4) / 4).toString().replace('.25', '¼').replace('.5', '½').replace('.75', '¾');
+  return `${r(p.h)} × ${r(p.w)} cm (${i(p.h)} × ${i(p.w)} in)`;
+}
+function museumSearch(p) {
+  const m = M[p.m], host = (m.s || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+  return `https://www.google.com/search?q=${encodeURIComponent(`"${p.t}" ${ARTISTS[p.a].last}${host ? ' site:' + host : ''}`)}`;
+}
+
+function renderRooms() {
+  $('#rooms').innerHTML = ORDER.map(a => {
+    const ws = works(a).filter(counts), n = ws.filter(p => seen[p.id]).length;
+    return `<button class="room" role="tab" type="button" data-room="${a}" aria-selected="${a === ui.room}" aria-controls="room">
+      <span class="nm">${ARTISTS[a].tab}</span><span class="ct">${n} of ${ws.length} seen</span></button>`;
+  }).join('');
+}
+
+function labelHTML(p, { where = true } = {}) {
+  const m = M[p.m], isSeen = !!seen[p.id];
+  const tags = [];
+  if (p.st) tags.push(`<span class="tag ${p.st === 'stolen' ? 'warn' : ''}">${STATUS[p.st] || p.st}</span>`);
+  if (m.n.includes('(private)')) tags.push('<span class="tag">Private collection</span>');
+  if (p.study) tags.push('<span class="tag">Study</span>');
+  const links = [];
+  if (p.wp) links.push(`<a href="${esc(p.wp)}" target="_blank" rel="noopener">Wikipedia</a>`);
+  links.push(p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Museum page</a>`
+                   : `<a href="${esc(museumSearch(p))}" target="_blank" rel="noopener">Find on museum site</a>`);
+  if (p.img) links.push(`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.img)}" target="_blank" rel="noopener">Photo</a>`);
+  const canSee = p.st !== 'stolen';
+  return `<div class="label">
+    ${isSeen ? '<span class="sticker" title="Seen"></span>' : ''}
+    <h3><cite>${esc(p.t)}</cite>${p.d ? `<span class="date">, ${esc(p.d)}</span>` : ''}</h3>
+    ${where ? `<p class="where">${esc(m.n)}, ${esc(m.p)}</p>` : ''}
+    ${dims(p) ? `<p class="where">${dims(p)}</p>` : ''}
+    ${tags.length ? `<p class="tags">${tags.join('')}</p>` : ''}
+    ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
+    <p class="links">${links.join('')}</p>
+    ${canSee ? `<button class="seen" type="button" data-id="${p.id}" aria-pressed="${isSeen}">${isSeen ? 'Seen' : 'Mark as seen'}</button>` : ''}
+  </div>`;
+}
+
+function workHTML(p, where) {
+  const img = p.img
+    ? `<img src="${thumb(p.img, 500)}" alt="${esc(p.t)}" loading="lazy" decoding="async">`
+    : `<span class="noimg">No photo available</span>`;
+  return `<article class="work" id="w-${p.id}">
+    <button class="hang" type="button" data-big="${p.id}" aria-label="Larger view of ${esc(p.t)}">${img}</button>
+    ${labelHTML(p, { where })}
+  </article>`;
+}
+
+function renderRoom() {
+  const a = ui.room, all = works(a), A = ARTISTS[a];
+  document.body.dataset.room = a;
+  const goal = all.filter(counts), seenN = goal.filter(p => seen[p.id]).length;
+  const museums = new Set(goal.map(p => p.m));
+  const country = m => { const c = M[m].p.split(', ').pop(); return /^[A-Z]{2}$/.test(c) && c !== 'UK' ? 'US' : c; };
+  const countries = new Set(goal.map(p => country(p.m)));
+  let about, dotList;
+  if (a === 'vermeer') {
+    const dis = all.filter(p => p.st === 'disputed').length;
+    about = `${goal.length} paintings you can visit, in ${museums.size} museums across ${countries.size} countries. The Concert, stolen in 1990, and ${dis} disputed paintings are listed but don’t count.`;
+    dotList = goal.slice().sort((x, y) => x.y - y.y);
+  } else {
+    const hl = all.filter(p => p.hl);
+    about = `${goal.length} paintings in ${museums.size} public museums. The ${hl.length} best known have notes; the dots below are those.`;
+    dotList = hl.slice().sort((x, y) => (x.y || 0) - (y.y || 0));
+  }
+  const dotSeen = dotList.filter(p => seen[p.id]).length;
+
+  let list = all;
+  if (ui.show === 'todo') list = list.filter(p => !seen[p.id] && p.st !== 'stolen');
+  if (ui.show === 'seen') list = list.filter(p => seen[p.id]);
+  if (a !== 'vermeer' && ui.hl) list = list.filter(p => p.hl);
+  if (a !== 'vermeer' && !ui.studies) list = list.filter(p => !p.study);
+  if (q) {
+    const t = q.toLowerCase();
+    list = list.filter(p => `${p.t} ${M[p.m].n} ${M[p.m].p} ${p.d || ''}`.toLowerCase().includes(t));
+  }
+
+  let groups;
+  if (ui.view === 'museum') {
+    const by = new Map();
+    for (const p of list) { if (!by.has(p.m)) by.set(p.m, []); by.get(p.m).push(p); }
+    groups = [...by.entries()].map(([m, ps]) => ({
+      title: esc(M[m].n), sub: esc(M[m].p), ps: ps.sort((x, y) => (x.y || 9999) - (y.y || 9999)),
+      left: ps.filter(p => !seen[p.id] && p.st !== 'stolen').length,
+    })).sort((g, h) => h.left - g.left || h.ps.length - g.ps.length || g.title.localeCompare(h.title));
+  } else {
+    const by = new Map();
+    for (const p of list) { const k = p.y ? Math.floor(p.y / 10) * 10 : 0; if (!by.has(k)) by.set(k, []); by.get(k).push(p); }
+    groups = [...by.entries()].sort((x, y) => (x[0] || 9999) - (y[0] || 9999)).map(([k, ps]) => ({
+      title: k ? `${k}s` : 'Undated', sub: '', ps: ps.sort((x, y) => (x.y || 0) - (y.y || 0) || x.t.localeCompare(y.t)),
+      left: ps.filter(p => !seen[p.id] && p.st !== 'stolen').length,
+    }));
+  }
+
+  const room = $('#room');
+  room.setAttribute('aria-label', A.name);
+  room.innerHTML = `
+    <div class="intro">
+      <p class="artist">${A.name} <span>${A.life}</span></p>
+      <p class="about">${about}</p>
+      <ul class="dots" aria-label="Progress">${dotList.map(p => `<li><button type="button" class="${seen[p.id] ? 'on' : ''}" data-jump="${p.id}" title="${esc(p.t)}${seen[p.id] ? ' (seen)' : ''}" aria-label="${esc(p.t)}${seen[p.id] ? ', seen' : ''}"></button></li>`).join('')}</ul>
+      <p class="tally"><b>${a === 'vermeer' ? seenN : dotSeen}</b> of ${dotList.length} ${a === 'vermeer' ? 'seen' : 'highlights seen'}${a === 'vermeer' ? '' : ` <span aria-hidden="true">&nbsp;</span> <b>${seenN}</b> of ${goal.length} in all`}</p>
+    </div>
+    <div class="controls">
+      <input class="search" id="q" type="search" placeholder="Search titles, museums, cities" value="${esc(q)}" aria-label="Search">
+      <span class="seg" role="group" aria-label="Show">
+        <button type="button" data-show="all" aria-pressed="${ui.show === 'all'}">All</button>
+        <button type="button" data-show="todo" aria-pressed="${ui.show === 'todo'}">To see</button>
+        <button type="button" data-show="seen" aria-pressed="${ui.show === 'seen'}">Seen</button>
+      </span>
+      <span class="seg" role="group" aria-label="Group by">
+        <button type="button" data-view="museum" aria-pressed="${ui.view === 'museum'}">By museum</button>
+        <button type="button" data-view="date" aria-pressed="${ui.view === 'date'}">By date</button>
+      </span>
+      <label class="check" ${a === 'vermeer' ? 'hidden' : ''}><input type="checkbox" id="hl" ${ui.hl ? 'checked' : ''}> Highlights only</label>
+      <label class="check" ${a === 'vermeer' ? 'hidden' : ''}><input type="checkbox" id="studies" ${!ui.studies ? 'checked' : ''}> Hide studies</label>
+    </div>
+    ${groups.length ? groups.map(g => `
+      <section class="group">
+        <div class="ghead"><h2>${g.title}${g.sub ? `<small>${g.sub}</small>` : ''}</h2>
+          <span class="gt">${g.ps.length} ${g.ps.length === 1 ? 'painting' : 'paintings'}${g.left !== g.ps.length ? `, ${g.left} to see` : ''}</span></div>
+        <div class="grid">${g.ps.map(p => workHTML(p, ui.view !== 'museum')).join('')}</div>
+      </section>`).join('')
+      : `<p class="empty">${ui.show === 'seen' && !q ? 'Nothing checked off here yet. Mark a painting as seen and it shows up here.' : 'No paintings match. Clear the search or switch to All.'}</p>`}`;
+  renderRooms();
+}
+
+function render() { if (DATA) renderRoom(); }
+
+// Events (delegated, since the room re-renders).
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.room) { ui.room = t.dataset.room; save(); history.replaceState(null, '', '#' + ui.room); q = ''; render(); return; }
+  if (t.dataset.show && t.closest('.seg')) { ui.show = t.dataset.show; save(); render(); return; }
+  if (t.dataset.view) { ui.view = t.dataset.view; save(); render(); return; }
+  if (t.dataset.jump) { jump(t.dataset.jump); return; }
+  if (t.dataset.big) { openBig(t.dataset.big); return; }
+  if (t.classList.contains('seen')) { toggleSeen(t.dataset.id); return; }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'hl') { ui.hl = e.target.checked; save(); render(); }
+  if (e.target.id === 'studies') { ui.studies = !e.target.checked; save(); render(); }
+});
+let qTimer;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    q = e.target.value.trim(); const pos = e.target.selectionStart; render();
+    const box = $('#q'); box.focus(); try { box.setSelectionRange(pos, pos); } catch (err) {}
+  }, 150);
+});
+document.addEventListener('keydown', e => {
+  const tab = e.target.closest && e.target.closest('.room');
+  if (!tab || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+  const i = ORDER.indexOf(ui.room) + (e.key === 'ArrowRight' ? 1 : -1);
+  ui.room = ORDER[(i + ORDER.length) % ORDER.length]; save(); render();
+  document.querySelector(`.room[data-room="${ui.room}"]`).focus();
+});
+
+function jump(id) {
+  let el = document.getElementById('w-' + id);
+  if (!el) { ui.show = 'all'; ui.hl = false; ui.studies = true; q = ''; render(); el = document.getElementById('w-' + id); }
+  if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+const dlg = $('#big');
+function openBig(id) {
+  const p = DATA.paintings.find(x => x.id === id);
+  $('#bigin').innerHTML = (p.img ? `<img src="${thumb(p.img, 1280)}" alt="${esc(p.t)}">` : '') + labelHTML(p);
+  dlg.dataset.id = id;
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+}
+$('#close').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+// Seen checkmarks: one Firestore doc per account, artSeen/{email}, field seen = { [paintingId]: 'YYYY-MM-DD' }.
+async function toggleSeen(id) {
+  if (!user) { document.querySelector('.js-signin')?.click(); return; }
+  const ref = doc(db, 'artSeen', user.email.toLowerCase());
+  const prev = seen[id], was = !!prev;
+  if (was) delete seen[id]; else seen[id] = new Date().toLocaleDateString('en-CA');
+  refreshAfterToggle(id);
+  try {
+    if (was) await updateDoc(ref, { ['seen.' + id]: deleteField() });
+    else await setDoc(ref, { seen: { [id]: seen[id] } }, { merge: true });
+  } catch (err) {
+    if (was) seen[id] = prev; else delete seen[id];
+    refreshAfterToggle(id);
+    if (isDenied(err)) denied(); else alert('Couldn’t save that. Check your connection and try again.');
+  }
+}
+function refreshAfterToggle(id) {
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+  if (dlg.open && dlg.dataset.id === id) openBig(id);
+}
+
+startGate({
+  onSignedIn(u) {
+    user = u;
+    document.querySelectorAll('.who-email').forEach(el => { el.textContent = u.email || ''; });
+    if (unsub) unsub();
+    unsub = onSnapshot(doc(db, 'artSeen', (u.email || '').toLowerCase()),
+      snap => { seen = (snap.exists() && snap.data().seen) || {}; render(); },
+      err => { if (isDenied(err)) denied(); });
+  },
+  onSignedOut() { user = null; seen = {}; if (unsub) { unsub(); unsub = null; } render(); },
+});
+
+fetch('/art/paintings.json').then(r => r.json()).then(d => { DATA = d; M = d.museums; render(); })
+  .catch(() => { $('#room').innerHTML = '<p class="empty">The painting list didn’t load. Reload the page to try again.</p>'; });
+</script>
+</body>
+</html>
