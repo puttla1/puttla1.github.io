@@ -65,17 +65,36 @@ h2{font-family:var(--f-display);font-weight:500;font-size:24px;margin:48px 0 8px
 #recent button{padding:6px 12px;font-size:14px;border-radius:10px}
 .empty{color:var(--muted);font-size:14px}
 footer{margin-top:40px;color:var(--muted);font-size:13px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-size:inherit;font-weight:500;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:0}
+.linkbtn:hover{color:var(--accent)}
+
+/* Sign-in gate (shared/firebase.js sets body[data-auth]) */
+[data-show]{display:none}
+body[data-auth="loading"] [data-show="loading"],body[data-auth="out"] [data-show="out"],
+body[data-auth="in"] [data-show="in"],body[data-auth="denied"] [data-show="denied"]{display:block}
+.gate p{color:var(--muted);margin:0 0 16px}
 </style>
 <link rel="icon" href="/icons/link.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/link-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/icons/link-180.png">
 </head>
-<body>
+<body data-auth="loading">
 <main class="wrap">
   <a class="back" href="/">← All pages</a>
   <h1>Short links</h1>
   <p class="sub">Paste a long link and get four letters you can type on the TV: <b>puneeth-alaina.com/abcd</b>.</p>
 
+  <div class="gate" data-show="loading"><p>Loading…</p></div>
+  <div class="gate" data-show="out">
+    <p>Sign in to make a short link. Opening one on the TV doesn’t need a sign-in.</p>
+    <button class="primary js-signin" type="button">Sign in with Google</button>
+  </div>
+  <div class="gate" data-show="denied">
+    <p><span class="who"></span> can’t make short links.</p>
+    <button class="js-signout" type="button">Use a different account</button>
+  </div>
+
+  <div data-show="in">
   <form id="f" novalidate>
     <label class="vh" for="long">Long link</label>
     <input id="long" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a link" required>
@@ -102,14 +121,16 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <ul id="recent"></ul>
   <p class="empty" id="empty">Links you make here show up in this list.</p>
 
-  <footer>puneeth-alaina.com</footer>
+  <footer>Signed in as <span class="who"></span>. <button class="linkbtn js-signout" type="button">Sign out</button></footer>
+  </div>
 </main>
 
-<script>
-(() => {
+<script type="module">
+import { auth, startGate, denied } from '/shared/firebase.js';
+{
   // Links live in Firestore (project puneeth-alaina), collection `links`, one doc per code: { u: long URL, at: time made }.
-  // The rules let anyone read one link or make a new one; nobody can list, change or delete them.
-  // Plain REST calls, no Firebase SDK, so the TV side (404.html) can use the same lookup.
+  // The rules let anyone read one link (so the TV needs no sign-in); only the approved accounts can make them.
+  // Plain REST calls with the signed-in user's token; 404.html does the same lookup without the SDK.
   const KEY = 'AIzaSyC5cboQtAIZw_FyNPccAoyL7UcECDB3FPA';
   const API = 'https://firestore.googleapis.com/v1/projects/puneeth-alaina/databases/(default)/documents/links';
   const HOST = 'puneeth-alaina.com';
@@ -151,9 +172,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 
   // Returns 'ok', 'taken' or 'denied'.
   async function create(code, u) {
+    const token = await auth.currentUser.getIdToken();
     const r = await fetch(`${API}?documentId=${code}&key=${KEY}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify({ fields: { u: { stringValue: u }, at: { timestampValue: new Date().toISOString() } } })
     });
     if (r.ok) return 'ok';
@@ -217,7 +239,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
         const code = randomCode();
         const r = await create(code, u);
         if (r === 'ok') { remember(code, u); show(code, u); input.value = ''; return; }
-        if (r === 'denied') { say('The database isn’t accepting short links yet. The Firestore rules need the `links` block (see the README).', true); return; }
+        if (r === 'denied') { say(''); denied(); return; }
       }
       say('Couldn’t find a free code. Try again.', true);
     } catch (err) {
@@ -254,8 +276,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   const q = new URLSearchParams(location.search).get('u');
   if (q) input.value = q;
 
-  drawRecent();
-})();
+  startGate({ onSignedIn() { drawRecent(); } });
+}
 </script>
 </body>
 </html>

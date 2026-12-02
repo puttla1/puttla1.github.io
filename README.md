@@ -21,7 +21,7 @@ Each page lives in its own folder as `index.html`:
 | `weekends/index.html` | puneeth-alaina.com/weekends (one subfolder per weekend, e.g. `weekends/2026-10-17/`) |
 | `fitness/index.html` | puneeth-alaina.com/fitness (unlisted: not linked from the home page) |
 | `procore-financials/index.html` | puneeth-alaina.com/procore-financials |
-| `url/index.html` | puneeth-alaina.com/url (short links; each link opens at puneeth-alaina.com/abcd) |
+| `url/index.html` | puneeth-alaina.com/url (short links, sign-in to make; each link opens at puneeth-alaina.com/abcd) |
 
 To add a page: create `new-page-name/index.html` (a complete HTML document) and add a link to it in the root `index.html`.
 
@@ -75,17 +75,12 @@ The page itself is public. Only the vote and flights sections sign in: collectio
 
 ## Short links (`url/`)
 
-Public, no sign-in. `url/` makes a random four-letter code (lowercase, no `l`) and saves it to Firestore collection `links`, one doc per code: `u` (the long link, http or https only) and `at` (when it was made). The code opens at puneeth-alaina.com/abcd: there is no page at that path, so GitHub Pages serves `404.html`, whose head script looks the code up and redirects. That script is old-style JavaScript on purpose so older TV browsers run it; `/url/abcd` and capital letters work too. Both pages call the Firestore REST API directly (no Firebase SDK). A list of links made on each device is kept in that browser's storage only. Avoid naming a new page folder with exactly four letters, since a real page at that path would hide a short link with the same code.
+Making a link needs a Google sign-in with one of the three approved accounts; opening one doesn't, so a TV can use it. `url/` makes a random four-letter code (lowercase, no `l`) and saves it to Firestore collection `links` with the signed-in user's token, one doc per code: `u` (the long link, http or https only) and `at` (when it was made). The code opens at puneeth-alaina.com/abcd: there is no page at that path, so GitHub Pages serves `404.html`, whose head script looks the code up and redirects (only to http or https links). That script is old-style JavaScript on purpose so older TV browsers run it; `/url/abcd` and capital letters work too. Both pages call the Firestore REST API directly. A list of links made on each device is kept in that browser's storage only. Avoid naming a new page folder with exactly four letters, since a real page at that path would hide a short link with the same code.
 
-The Firestore rules need this block inside `match /databases/{database}/documents`, so anyone can open a link or make a new one, but nobody can list, change or delete them:
+The Firestore rules have this block (above the approved-accounts catch-all, which is what lets the three accounts make links):
 
 ```
 match /links/{code} {
   allow get: if code.matches('[a-z]{4}');
-  allow create: if code.matches('[a-z]{4}')
-    && request.resource.data.keys().hasOnly(['u', 'at'])
-    && request.resource.data.u is string
-    && request.resource.data.u.size() <= 4000
-    && request.resource.data.u.matches('https?://.+');
 }
 ```
