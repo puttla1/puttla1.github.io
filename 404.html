@@ -5,6 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Page not found</title>
+<script>
+/* Short links: puneeth-alaina.com/abcd (or /url/abcd) has no page of its own, so GitHub Pages serves this file.
+   Look the code up in Firestore (collection `links`, see /url/) and go there. Old-style JS on purpose:
+   TV browsers can be years behind. */
+(function () {
+  var m = location.pathname.match(/^\/(?:url\/)?([A-Za-z]{4})\/?$/);
+  if (!m) return;
+  var code = m[1].toLowerCase();
+  var root = document.documentElement;
+  root.className = 'go';
+  function fail(kind) {
+    root.className = kind;
+    var el = document.getElementById('code');
+    if (el) el.textContent = code;
+    else document.addEventListener('DOMContentLoaded', function () { document.getElementById('code').textContent = code; });
+  }
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'https://firestore.googleapis.com/v1/projects/puneeth-alaina/databases/(default)/documents/links/' + code +
+      '?key=AIzaSyC5cboQtAIZw_FyNPccAoyL7UcECDB3FPA');
+    x.timeout = 15000;
+    x.onload = function () {
+      if (x.status === 200) {
+        try {
+          var d = JSON.parse(x.responseText);
+          var u = d.fields && d.fields.u && d.fields.u.stringValue;
+          // Only ever send people to a web page, never a javascript: or data: link.
+          if (u && /^https?:\/\//i.test(u)) { location.replace(u); return; }
+        } catch (e) {}
+      }
+      fail(x.status === 404 || x.status === 403 || x.status === 200 ? 'nolink' : 'neterr');
+    };
+    x.onerror = x.ontimeout = function () { fail('neterr'); };
+    x.send();
+  } catch (e) { fail('neterr'); }
+})();
+</script>
 <style>
 :root{--bg:#F4F3EF;--ink:#1D2129;--muted:#666C75;--accent:#B3125A}
 @media (prefers-color-scheme: dark){:root{--bg:#14161A;--ink:#ECEAE4;--muted:#9EA3AB;--accent:#F0679F;color-scheme:dark}}
@@ -13,6 +50,10 @@ main{max-width:560px;margin:0 auto;padding:96px 20px}
 h1{font:700 40px/1.1 Georgia,serif;margin:0 0 12px}
 p{color:var(--muted)}
 a{color:var(--accent)}
+.c{color:var(--accent);font-weight:700;letter-spacing:.06em}
+.s{display:none}
+.go .s-go,.nolink .s-nolink,.neterr .s-neterr{display:block}
+.go .s-nf,.nolink .s-nf,.neterr .s-nf{display:none}
 </style>
 <link rel="icon" href="/icons/amp.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/amp-32.png" sizes="32x32" type="image/png">
@@ -20,8 +61,21 @@ a{color:var(--accent)}
 </head>
 <body>
 <main>
-  <h1>That page isn't here.</h1>
-  <p>The link may have a typo, or the page moved. <a href="/">See all pages</a>.</p>
+  <div class="s-nf">
+    <h1>That page isn't here.</h1>
+    <p>The link may have a typo, or the page moved. <a href="/">See all pages</a>.</p>
+  </div>
+  <div class="s s-go">
+    <h1>Opening link…</h1>
+  </div>
+  <div class="s s-nolink">
+    <h1>No link at <span class="c" id="code"></span>.</h1>
+    <p>Check the four letters and try again, or <a href="/url/">make a new short link</a>.</p>
+  </div>
+  <div class="s s-neterr">
+    <h1>Couldn't open that link.</h1>
+    <p>The connection dropped while looking it up. Reload the page to try again.</p>
+  </div>
 </main>
 </body>
 </html>

@@ -21,6 +21,7 @@ Each page lives in its own folder as `index.html`:
 | `weekends/index.html` | puneeth-alaina.com/weekends (one subfolder per weekend, e.g. `weekends/2026-10-17/`) |
 | `fitness/index.html` | puneeth-alaina.com/fitness (unlisted: not linked from the home page) |
 | `procore-financials/index.html` | puneeth-alaina.com/procore-financials |
+| `url/index.html` | puneeth-alaina.com/url (short links; each link opens at puneeth-alaina.com/abcd) |
 
 To add a page: create `new-page-name/index.html` (a complete HTML document) and add a link to it in the root `index.html`.
 
@@ -46,7 +47,7 @@ For a static page that should only open for the approved Google accounts. The re
 
 ## Icons
 
-`icons/` holds the tab and home-screen icons: `amp` (home and misc pages), `check` (to-do), `basket` (grocery list), `calendar` (calendar), `plane` (trip pages), `apple` (food log), `venue` (wedding venues), `gift` (engagement gifts). Each has an `.svg` for browser tabs, a `-32.png` fallback and a `-180.png` for iPhone home screens. New pages should link one in their `<head>`. `favicon.ico` at the root is the default for anything that doesn't.
+`icons/` holds the tab and home-screen icons: `amp` (home and misc pages), `check` (to-do), `basket` (grocery list), `calendar` (calendar), `plane` (trip pages), `apple` (food log), `venue` (wedding venues), `gift` (engagement gifts), `link` (short links). Each has an `.svg` for browser tabs, a `-32.png` fallback and a `-180.png` for iPhone home screens. New pages should link one in their `<head>`. `favicon.ico` at the root is the default for anything that doesn't.
 
 ## Food log (`fitness/`)
 
@@ -71,3 +72,20 @@ Static page, no Firebase. All figures live at the top of the page script in USD 
 ## Birthday weekend vote (`birthday-weekend/`)
 
 The page itself is public. Only the vote and flights sections sign in: collection `birthdayPoll`, one doc per voter keyed by lowercase email, with `name` (first name from Google), `dinner` (Friday dinner picks), `picks` (Saturday afternoon picks) and `at`. Both votes are defined in `POLLS` in the page script; saves merge, so each vote keeps the other's picks. Guests also add their own flights in the "Your flights" section: collection `birthdayFlights`, same keying, with `name`, `inFlight`, `inFrom`, `inDate`, `inTime`, `outFlight`, `outTo`, `outDate`, `outTime`, `flNote`, `at`. `KNOWN` at the top of the flights code holds what was already known from the group chat (shown until a guest saves their own entry), and `HOSTS` (Puneeth and Alaina) don't get the flights form. The Firestore rules have a separate block that lets the guests' accounts read both collections and write only their own docs.
+
+## Short links (`url/`)
+
+Public, no sign-in. `url/` makes a random four-letter code (lowercase, no `l`) and saves it to Firestore collection `links`, one doc per code: `u` (the long link, http or https only) and `at` (when it was made). The code opens at puneeth-alaina.com/abcd: there is no page at that path, so GitHub Pages serves `404.html`, whose head script looks the code up and redirects. That script is old-style JavaScript on purpose so older TV browsers run it; `/url/abcd` and capital letters work too. Both pages call the Firestore REST API directly (no Firebase SDK). A list of links made on each device is kept in that browser's storage only. Avoid naming a new page folder with exactly four letters, since a real page at that path would hide a short link with the same code.
+
+The Firestore rules need this block inside `match /databases/{database}/documents`, so anyone can open a link or make a new one, but nobody can list, change or delete them:
+
+```
+match /links/{code} {
+  allow get: if code.matches('[a-z]{4}');
+  allow create: if code.matches('[a-z]{4}')
+    && request.resource.data.keys().hasOnly(['u', 'at'])
+    && request.resource.data.u is string
+    && request.resource.data.u.size() <= 4000
+    && request.resource.data.u.matches('https?://.+');
+}
+```
