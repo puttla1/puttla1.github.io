@@ -1,0 +1,19 @@
+2026-12-02 22:31:54 UTC
+vermeer.paintings: 52 rows in 1.0s
+vermeer.holders: 91 rows in 0.3s
+vermeer.inventory: 42 rows in 0.2s
+vermeer.extids: 474 rows in 0.4s
+vermeer.described: 34 rows in 0.2s
+church.paintings: attempt 1 failed: <HTTPError 504: 'Gateway Timeout'>
+church.paintings: 173 rows in 50.5s
+church.holders: 300 rows in 1.0s
+church.inventory: 128 rows in 0.3s
+church.extids: 182 rows in 0.4s
+church.described: 47 rows in 0.2s
+bierstadt.paintings: 557 rows in 39.2s
+bierstadt.holders: 962 rows in 0.6s
+bierstadt.inventory: 388 rows in 0.4s
+bierstadt.extids: 331 rows in 0.6s
+bierstadt.described: 83 rows in 0.6s
+museums.0: 357 rows in 1.5s
+museums.150: 138 rows in 0.5s
