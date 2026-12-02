@@ -589,7 +589,12 @@ POLLS.forEach(function (p) { p.listEl = document.getElementById(p.list); p.statu
 
 var me = null, votes = [], unsub = null, flights = [], unsubFl = null, formFilled = false;
 
+// Names the group actually uses, in place of the Google profile's first name.
+var NICKNAMES = { 'mahathi.tadikonda@gmail.com': 'Mahi' };
+function displayName(v) { return NICKNAMES[v.id] || v.name || String(v.id || '').split('@')[0]; }
 function firstName(u) {
+  var nick = NICKNAMES[String(u.email || '').toLowerCase()];
+  if (nick) return nick;
   var n = (u.displayName || '').trim().split(/\s+/)[0];
   return n || String(u.email || '').split('@')[0];
 }
@@ -615,7 +620,7 @@ function renderPoll(p) {
     var b = document.createElement('b'); b.textContent = o.t; body.appendChild(b);
     var d = document.createElement('span'); d.className = 'd'; d.textContent = o.d; body.appendChild(d);
     var tally = document.createElement('span'); tally.className = 'tally';
-    var names = counts[i].map(function (v) { return v.name; });
+    var names = counts[i].map(displayName);
     tally.textContent = names.length ? names.length + (names.length === 1 ? ' vote: ' : ' votes: ') + names.join(', ') : 'No votes yet';
     var meter = document.createElement('span'); meter.className = 'meter'; meter.setAttribute('aria-hidden', 'true');
     var bar = document.createElement('i'); bar.style.width = voters.length ? (counts[i].length / voters.length * 100) + '%' : '0'; meter.appendChild(bar);
@@ -696,9 +701,9 @@ function renderFlights() {
   if (!rows.length) { var p = document.createElement('p'); p.className = 'intro'; p.textContent = 'Nobody has added flights yet.'; flList.appendChild(p); }
   rows.forEach(function (f) {
     var row = document.createElement('div'); row.className = 'fl-row';
-    var who = document.createElement('div'); var nb = document.createElement('b'); nb.textContent = f.name || f.id; who.appendChild(nb);
+    var who = document.createElement('div'); var nb = document.createElement('b'); nb.textContent = displayName(f); who.appendChild(nb);
     if (f.flNote) { var nt = document.createElement('span'); nt.className = 'k'; nt.style.fontWeight = '400'; nt.textContent = f.flNote; who.appendChild(nt); }
-    var src = document.createElement('span'); src.className = 'src'; src.textContent = f.fromNotes ? 'From the group chat' : 'Added by ' + (f.name || 'them'); who.appendChild(src);
+    var src = document.createElement('span'); src.className = 'src'; src.textContent = f.fromNotes ? 'From the group chat' : 'Added by ' + displayName(f); who.appendChild(src);
     row.appendChild(who);
     row.appendChild(legEl('Lands in Austin', f.inFlight, f.inFrom ? 'From ' + f.inFrom : '', f.inDate, f.inTime));
     row.appendChild(legEl('Leaves Austin', f.outFlight, f.outTo ? 'To ' + f.outTo : '', f.outDate, f.outTime));
