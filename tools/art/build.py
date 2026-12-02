@@ -9,7 +9,7 @@ import collections, json, os, re, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from curated import VERMEER, DESC, SKIP, MUSEUMS, DATES  # noqa: E402
+from curated import CATALOGS, DESC, SKIP, MUSEUMS, DATES  # noqa: E402
 
 RAW = os.path.join(HERE, 'raw')
 OUT = os.path.join(HERE, '..', '..', 'art', 'paintings.json')
@@ -112,18 +112,22 @@ def main():
     mus = load_museums()
     out, used = [], set()
 
-    # Vermeer: the curated catalogue, with photos and links from Wikidata.
-    VP = load('vermeer')
-    for order, (k, title, date, m, status, desc) in enumerate(VERMEER):
-        p = VP.get(k, {'urls': set(), 'h': None, 'w': None})
-        y = int(re.search(r'\d{4}', date).group(0))
-        out.append({'id': k, 'a': 'vermeer', 't': title, 'd': date, 'y': y, 'm': m, 'img': p.get('img'),
-                    'wp': p.get('wp'), 'url': museum_page(p, mus.get(m, {}).get('site')), 'h': p.get('h'),
-                    'w': p.get('w'), 'desc': desc, 'st': status, 'hl': True})
-        used.add(m)
+    # Vermeer and Fabritius: hand-curated catalogues, with photos and links from Wikidata.
+    for a, catalog in CATALOGS.items():
+        VP = load(a)
+        for k, title, date, m, status, desc in catalog:
+            p = VP.get(k, {'urls': set(), 'h': None, 'w': None, 'holders': []})
+            m = m or current_museum(p, mus)
+            if not m: raise SystemExit(f'No museum for {a} {k} {title}: set one in curated.py')
+            y = int(re.search(r'\d{4}', date).group(0))
+            out.append({'id': k, 'a': a, 't': title, 'd': date, 'y': y, 'm': m, 'img': p.get('img'),
+                        'wp': p.get('wp'), 'url': museum_page(p, mus.get(m, {}).get('site')), 'h': p.get('h'),
+                        'w': p.get('w'), 'desc': desc, 'st': status, 'hl': True})
+            used.add(m)
 
     for a in ('church', 'bierstadt'):
         P = load(a)
+        if not P: raise SystemExit(f'No {a} paintings in the snapshot')
         seen_keys = set()
         for p in sorted(P.values(), key=lambda p: (0 if p['id'] in DESC else 1, 0 if p.get('wp') else 1, p['id'])):
             if p['id'] in SKIP or not p.get('title'): continue

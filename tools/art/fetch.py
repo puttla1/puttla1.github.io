@@ -38,7 +38,7 @@ def q(name, sparql):
 
 PAINTINGS = """
 SELECT ?p ?title ?img ?wp ?inc ?prec ?nature ?natureLabel ?h ?hu ?w ?wu WHERE {
-  %(sel)s
+  %(sel)s %(kind)s
   OPTIONAL { ?p p:P170 ?cs . ?cs pq:P5102 ?nature }
   OPTIONAL { ?p rdfs:label ?title FILTER(LANG(?title) = "en") }
   OPTIONAL { ?p wdt:P18 ?img }
@@ -94,17 +94,23 @@ SELECT ?c ?cLabel ?type ?typeLabel ?isMuseum ?site ?city ?cityLabel ?country ?co
 def main():
     os.makedirs(OUT, exist_ok=True)
     holders = set()
-    sels = {k: f'?p p:P170/ps:P170 wd:{a} . ?p wdt:P31/wdt:P279* wd:Q3305213 .' for k, a in ARTISTS.items()}
-    sels.update({k: 'VALUES ?p { ' + ' '.join('wd:' + x for x in ids) + ' }' for k, ids in ITEMS.items()})
-    for key, sel in sels.items():
+    sels = {k: (f'?p wdt:P170 wd:{a} .', '?p wdt:P31/wdt:P279* wd:Q3305213 .') for k, a in ARTISTS.items()}
+    sels.update({k: ('VALUES ?p { ' + ' '.join('wd:' + x for x in ids) + ' }', '') for k, ids in ITEMS.items()})
+    for key, (sel, kind) in sels.items():
         data = {}
         for name, tpl in [('paintings', PAINTINGS), ('holders', HOLDERS), ('inventory', INVENTORY),
                           ('extids', EXTIDS), ('described', DESCRIBED)]:
-            data[name] = q(f'{key}.{name}', tpl % {'sel': sel})
+            data[name] = q(f'{key}.{name}', tpl % {'sel': sel, 'kind': kind})
             time.sleep(2)
         for r in data['holders'] or []:
             holders.add(r['c'].rsplit('/', 1)[-1])
-        with open(os.path.join(OUT, f'{key}.json'), 'w') as f:
+        path = os.path.join(OUT, f'{key}.json')
+        if any(v is None for v in data.values()) and os.path.exists(path):
+            # A query gave up (Wikidata is sometimes slow): keep the last good snapshot for those parts.
+            prev = json.load(open(path))
+            data = {k: (prev.get(k) if v is None else v) for k, v in data.items()}
+            log.append(f'{key}: kept the previous snapshot for failed queries')
+        with open(path, 'w') as f:
             json.dump(data, f, separators=(',', ':'), ensure_ascii=False)
     museums = []
     ids = sorted(holders)

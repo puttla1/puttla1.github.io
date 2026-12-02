@@ -20,11 +20,13 @@
   --wall:#DCE1E4; --ink:#18212E; --muted:#4D5866; --accent:#23408E; --rule:rgba(24,33,46,.16);
 }
 body[data-room="vermeer"]{--wall:#DCE1E4;--ink:#18212E;--muted:#4D5866;--accent:#23408E;--rule:rgba(24,33,46,.16)}
+body[data-room="fabritius"]{--wall:#E2DDD2;--ink:#24211A;--muted:#5D584C;--accent:#7A5A10;--rule:rgba(36,33,26,.16)}
 body[data-room="church"]{--wall:#E7DCD8;--ink:#2A1F27;--muted:#62535C;--accent:#5B3A6E;--rule:rgba(42,31,39,.16)}
 body[data-room="bierstadt"]{--wall:#DCE0D2;--ink:#1D261F;--muted:#4F5B52;--accent:#2E5A44;--rule:rgba(29,38,31,.16)}
 @media (prefers-color-scheme: dark){
   :root{--label:#25272B;--label-ink:#EDEBE6;--label-muted:#A9ACB2;--label-line:#34373C;--dot:#F0444B;color-scheme:dark}
   body[data-room="vermeer"]{--wall:#151B23;--ink:#E6EAF0;--muted:#9AA6B5;--accent:#8EA8EE;--rule:rgba(230,234,240,.14)}
+  body[data-room="fabritius"]{--wall:#1B1914;--ink:#ECE8DE;--muted:#ABA492;--accent:#E2BC62;--rule:rgba(236,232,222,.14)}
   body[data-room="church"]{--wall:#1D171C;--ink:#EEE6EB;--muted:#AE9EA8;--accent:#C6A6DA;--rule:rgba(238,230,235,.14)}
   body[data-room="bierstadt"]{--wall:#161B17;--ink:#E5ECE6;--muted:#9CAAA0;--accent:#8FC3A6;--rule:rgba(229,236,230,.14)}
 }
@@ -116,6 +118,8 @@ h1{font-family:var(--f-serif);font-weight:500;font-size:clamp(40px,7.5vw,76px);l
   background:transparent;color:var(--label-ink);font-size:13px;font-weight:500;cursor:pointer}
 .seen::before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid var(--label-muted)}
 .seen:hover{border-color:var(--label-muted)}
+.seen.static,.seen.static:hover{cursor:default;border-color:var(--dot);color:var(--dot)}
+.seen.static::before{background:var(--dot);border-color:var(--dot)}
 .seen[aria-pressed="true"]{border-color:var(--dot);color:var(--dot)}
 .seen[aria-pressed="true"]::before{background:var(--dot);border-color:var(--dot)}
 .seennote{margin:8px 0 0;font-family:var(--f-serif);font-style:italic;font-size:14.5px;color:var(--label-muted)}
@@ -154,14 +158,14 @@ dialog::backdrop{background:rgba(12,12,14,.82)}
   <div class="top">
     <a class="back" href="/">← All pages</a>
     <p class="acct">
-      <span data-show="out"><button class="linkbtn js-signin" type="button">Sign in</button> to check off paintings</span>
+      <span data-show="out">Showing Puneeth’s list. <button class="linkbtn js-signin" type="button">Sign in</button> to check off your own.</span>
       <span data-show="in"><span class="who-email"></span> <button class="linkbtn js-signout" type="button">Sign out</button></span>
       <span data-show="denied"><span class="who-email"></span> can’t save checkmarks. <button class="linkbtn js-signout" type="button">Use another account</button></span>
     </p>
   </div>
 
   <h1>Paintings to see</h1>
-  <p class="lede">Every Vermeer, and as many Churches and Bierstadts as I can find.</p>
+  <p class="lede">Every Vermeer and Fabritius, and as many Churches and Bierstadts as I can find.</p>
 
   <nav class="rooms" role="tablist" aria-label="Artists" id="rooms"></nav>
 
@@ -169,7 +173,7 @@ dialog::backdrop{background:rgba(12,12,14,.82)}
     <p class="loading">Hanging the paintings…</p>
   </section>
 
-  <p class="note">Vermeer’s list is the full catalogue. Church and Bierstadt are the paintings Wikidata lists in public museums, so a few may be missing or in storage; check the museum page before a trip. Photos from Wikimedia Commons.</p>
+  <p class="note">Vermeer and Fabritius are full catalogues. Church and Bierstadt are the paintings Wikidata lists in public museums, so a few may be missing or in storage; check the museum page before a trip. Photos from Wikimedia Commons.</p>
 </main>
 
 <dialog id="big" aria-label="Painting"><button class="close" type="button" id="close">Close</button><div class="big" id="bigin"></div></dialog>
@@ -179,12 +183,16 @@ import { db, doc, onSnapshot, setDoc, updateDoc, startGate, denied, isDenied } f
 import { deleteField } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 
 const ARTISTS = {
-  vermeer:   { tab: 'Vermeer',   name: 'Johannes Vermeer',      life: '1632–1675', last: 'Vermeer' },
+  vermeer:   { tab: 'Vermeer',   name: 'Johannes Vermeer',      life: '1632–1675', last: 'Vermeer', catalog: true },
+  fabritius: { tab: 'Fabritius', name: 'Carel Fabritius',       life: '1622–1654', last: 'Fabritius', catalog: true,
+               blurb: 'Rembrandt’s most gifted pupil, killed at 32 in the 1654 Delft gunpowder explosion, which destroyed much of his work.' },
   church:    { tab: 'Church',    name: 'Frederic Edwin Church', life: '1826–1900', last: 'Church' },
   bierstadt: { tab: 'Bierstadt', name: 'Albert Bierstadt',      life: '1830–1902', last: 'Bierstadt' },
 };
-const ORDER = ['vermeer', 'church', 'bierstadt'];
-const STATUS = { stolen: 'Stolen in 1990', disputed: 'Disputed attribution', attributed: 'Attributed to Church' };
+const ORDER = ['vermeer', 'fabritius', 'church', 'bierstadt'];
+const STATUS = { stolen: 'Stolen in 1990', disputed: 'Disputed attribution', attributed: 'Attributed', private: 'Private collection' };
+// Visitors who aren't signed in see Puneeth's checkmarks, read-only.
+const OWNER = 'puneeth.uttla@gmail.com';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -200,7 +208,7 @@ function load(k, d) { try { return { ...d, ...JSON.parse(localStorage.getItem(k)
 function save() { try { localStorage.setItem('art.ui', JSON.stringify(ui)); } catch (e) {} }
 
 // Which paintings count toward the goal: for Vermeer, the accepted works you can visit.
-const counts = p => p.st !== 'stolen' && p.st !== 'disputed';
+const counts = p => !p.st || p.st === 'attributed';
 const works = a => DATA.paintings.filter(p => p.a === a);
 
 function dims(p) {
@@ -226,7 +234,7 @@ function labelHTML(p, { where = true } = {}) {
   const m = M[p.m], isSeen = !!seen[p.id];
   const tags = [];
   if (p.st) tags.push(`<span class="tag ${p.st === 'stolen' ? 'warn' : ''}">${STATUS[p.st] || p.st}</span>`);
-  if (m.n.includes('(private)')) tags.push('<span class="tag">Private collection</span>');
+  if (m.n.includes('(private)') && p.st !== 'private') tags.push('<span class="tag">Private collection</span>');
   if (p.study) tags.push('<span class="tag">Study</span>');
   const links = [];
   if (p.wp) links.push(`<a href="${esc(p.wp)}" target="_blank" rel="noopener">Wikipedia</a>`);
@@ -254,6 +262,7 @@ function nice(d) {
 }
 function seenHTML(p) {
   const s = seen[p.id];
+  if (!user) return s ? `<span class="seen static">Seen${s.d ? ' ' + nice(s.d) : ''}</span>${s.n ? `<p class="seennote">${esc(s.n)}</p>` : ''}` : '';
   if (!s) return `<button class="seen" type="button" data-act="mark" data-id="${p.id}" aria-pressed="false">Mark as seen</button>`;
   if (editing === p.id) return `
     <form class="seenform" data-id="${p.id}">
@@ -285,9 +294,16 @@ function renderRoom() {
   const country = m => { const c = M[m].p.split(', ').pop(); return /^[A-Z]{2}$/.test(c) && c !== 'UK' ? 'US' : c; };
   const countries = new Set(goal.map(p => country(p.m)));
   let about, dotList;
-  if (a === 'vermeer') {
-    const dis = all.filter(p => p.st === 'disputed').length;
-    about = `${goal.length} paintings you can visit, in ${museums.size} museums across ${countries.size} countries. The Concert, stolen in 1990, and ${dis} disputed paintings are listed but don’t count.`;
+  if (A.catalog) {
+    const stolen = all.filter(p => p.st === 'stolen'), dis = all.filter(p => p.st === 'disputed'), priv = all.filter(p => p.st === 'private');
+    const extra = [];
+    if (stolen.length) extra.push(stolen.length === 1 ? `${stolen[0].t}, stolen in 1990,` : `${stolen.length} stolen paintings`);
+    if (dis.length) extra.push(`${dis.length} disputed ${dis.length === 1 ? 'painting' : 'paintings'}`);
+    if (priv.length) extra.push(`${priv.length} privately owned ${priv.length === 1 ? 'painting' : 'paintings'}`);
+    const n = stolen.length + dis.length + priv.length;
+    const joined = extra.length > 1 ? extra.slice(0, -1).join(' ') + ' and ' + extra[extra.length - 1] : extra[0];
+    about = `${A.blurb ? A.blurb + ' ' : ''}${goal.length} paintings you can visit, in ${museums.size} museums across ${countries.size} ${countries.size === 1 ? 'country' : 'countries'}.`
+      + (n ? ` ${joined[0].toUpperCase()}${joined.slice(1)} ${n > 1 ? 'are' : 'is'} listed but ${n > 1 ? 'don’t' : 'doesn’t'} count.` : '');
     dotList = goal.slice().sort((x, y) => x.y - y.y);
   } else {
     const hl = all.filter(p => p.hl);
@@ -299,8 +315,8 @@ function renderRoom() {
   let list = all;
   if (ui.show === 'todo') list = list.filter(p => !seen[p.id] && p.st !== 'stolen');
   if (ui.show === 'seen') list = list.filter(p => seen[p.id]);
-  if (a !== 'vermeer' && ui.hl) list = list.filter(p => p.hl);
-  if (a !== 'vermeer' && !ui.studies) list = list.filter(p => !p.study);
+  if (!A.catalog && ui.hl) list = list.filter(p => p.hl);
+  if (!A.catalog && !ui.studies) list = list.filter(p => !p.study);
   if (q) {
     const t = q.toLowerCase();
     list = list.filter(p => `${p.t} ${M[p.m].n} ${M[p.m].p} ${p.d || ''}`.toLowerCase().includes(t));
@@ -330,7 +346,7 @@ function renderRoom() {
       <p class="artist">${A.name} <span>${A.life}</span></p>
       <p class="about">${about}</p>
       <ul class="dots" aria-label="Progress">${dotList.map(p => `<li><button type="button" class="${seen[p.id] ? 'on' : ''}" data-jump="${p.id}" title="${esc(p.t)}${seen[p.id] ? ' (seen)' : ''}" aria-label="${esc(p.t)}${seen[p.id] ? ', seen' : ''}"></button></li>`).join('')}</ul>
-      <p class="tally"><b>${a === 'vermeer' ? seenN : dotSeen}</b> of ${dotList.length} ${a === 'vermeer' ? 'seen' : 'highlights seen'}${a === 'vermeer' ? '' : ` <span aria-hidden="true">&nbsp;</span> <b>${seenN}</b> of ${goal.length} in all`}</p>
+      <p class="tally"><b>${A.catalog ? seenN : dotSeen}</b> of ${dotList.length} ${A.catalog ? 'seen' : 'highlights seen'}${A.catalog ? '' : ` <span aria-hidden="true">&nbsp;</span> <b>${seenN}</b> of ${goal.length} in all`}</p>
     </div>
     <div class="controls">
       <input class="search" id="q" type="search" placeholder="Search titles, museums, cities" value="${esc(q)}" aria-label="Search">
@@ -343,8 +359,8 @@ function renderRoom() {
         <button type="button" data-view="museum" aria-pressed="${ui.view === 'museum'}">By museum</button>
         <button type="button" data-view="date" aria-pressed="${ui.view === 'date'}">By date</button>
       </span>
-      <label class="check" ${a === 'vermeer' ? 'hidden' : ''}><input type="checkbox" id="hl" ${ui.hl ? 'checked' : ''}> Highlights only</label>
-      <label class="check" ${a === 'vermeer' ? 'hidden' : ''}><input type="checkbox" id="studies" ${!ui.studies ? 'checked' : ''}> Hide studies</label>
+      <label class="check" ${A.catalog ? 'hidden' : ''}><input type="checkbox" id="hl" ${ui.hl ? 'checked' : ''}> Highlights only</label>
+      <label class="check" ${A.catalog ? 'hidden' : ''}><input type="checkbox" id="studies" ${!ui.studies ? 'checked' : ''}> Hide studies</label>
     </div>
     ${groups.length ? groups.map(g => `
       <section class="group">
@@ -460,16 +476,20 @@ function refresh(id, focus) {
   }
 }
 
+// Signed in: your own checkmarks. Signed out: Puneeth's, read-only.
+function watch(account) {
+  if (unsub) unsub();
+  unsub = onSnapshot(doc(db, 'artSeen', account),
+    snap => { const raw = (snap.exists() && snap.data().seen) || {}; seen = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, norm(v)])); render(); },
+    err => { if (isDenied(err) && user) denied(); });
+}
 startGate({
   onSignedIn(u) {
-    user = u;
+    user = u; editing = null;
     document.querySelectorAll('.who-email').forEach(el => { el.textContent = u.email || ''; });
-    if (unsub) unsub();
-    unsub = onSnapshot(doc(db, 'artSeen', (u.email || '').toLowerCase()),
-      snap => { const raw = (snap.exists() && snap.data().seen) || {}; seen = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, norm(v)])); render(); },
-      err => { if (isDenied(err)) denied(); });
+    watch((u.email || '').toLowerCase());
   },
-  onSignedOut() { user = null; seen = {}; editing = null; if (unsub) { unsub(); unsub = null; } render(); },
+  onSignedOut() { user = null; seen = {}; editing = null; render(); watch(OWNER); },
 });
 
 fetch('/art/paintings.json').then(r => r.json()).then(d => { DATA = d; M = d.museums; render(); })

@@ -84,7 +84,7 @@ VERMEER = [
 ]
 
 FABRITIUS = [
-    ('Q17319777', 'The Beheading of John the Baptist', 'c. 1640', None, None,
+    ('Q17319777', 'The Beheading of John the Baptist', 'c. 1640', None, 'attributed',
      'An early, violent history painting from the years he trained with Rembrandt in Amsterdam.'),
     ('Q11838000', 'The Raising of Lazarus', 'c. 1643', None, None,
      'A large early picture of Christ calling Lazarus from the tomb, close to Rembrandt in its drama and light.'),
@@ -212,6 +212,12 @@ MUSEUMS = {
     'Q49135': ('Isabella Stewart Gardner Museum', 'Boston, MA'),
     'Q1362629': ('National Museum of Western Art', 'Tokyo, Japan'),
     'Q15638014': ('The Leiden Collection (private)', 'New York, NY'),
+    # Fabritius
+    'Q670250': ('Art Gallery of Ontario', 'Toronto, Canada'),
+    'Q153306': ('National Museum in Warsaw', 'Warsaw, Poland'),
+    'Q679527': ('Museum Boijmans Van Beuningen', 'Rotterdam, Netherlands'),
+    'Q2324618': ('Staatliches Museum Schwerin', 'Schwerin, Germany'),
+    'Q4872': ('Pushkin Museum of Fine Arts', 'Moscow, Russia'),
     # Church and Bierstadt
     'Q4681251': ('Addison Gallery of American Art', 'Andover, MA'),
     'Q4709330': ('Albany Institute of History & Art', 'Albany, NY'),
