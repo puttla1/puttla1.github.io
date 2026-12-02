@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
 .acct{font-size:14px;color:var(--muted)}
 .acct [data-show]{display:none}
 body[data-auth="out"] .acct [data-show="out"],body[data-auth="in"] .acct [data-show="in"],
-body[data-auth="denied"] .acct [data-show="denied"]{display:inline}
+body[data-auth="denied"] .acct [data-show="denied"],body[data-auth="viewer"] .acct [data-show="viewer"]{display:inline}
 .linkbtn{background:none;border:0;padding:0;cursor:pointer;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 
 h1{font-family:var(--f-serif);font-weight:500;font-size:clamp(40px,7.5vw,76px);line-height:1;letter-spacing:-.015em;margin:22px 0 10px}
@@ -158,9 +158,10 @@ dialog::backdrop{background:rgba(12,12,14,.82)}
   <div class="top">
     <a class="back" href="/">← All pages</a>
     <p class="acct">
-      <span data-show="out">Showing Puneeth’s list. <button class="linkbtn js-signin" type="button">Sign in</button> to check off your own.</span>
+      <span data-show="out">Puneeth’s list. <button class="linkbtn js-signin" type="button">Sign in</button> to edit.</span>
+      <span data-show="viewer">Puneeth’s list. Only Puneeth can check paintings off. <button class="linkbtn js-signout" type="button">Sign out</button></span>
       <span data-show="in"><span class="who-email"></span> <button class="linkbtn js-signout" type="button">Sign out</button></span>
-      <span data-show="denied"><span class="who-email"></span> can’t save checkmarks. <button class="linkbtn js-signout" type="button">Use another account</button></span>
+      <span data-show="denied">Couldn’t save that checkmark. <button class="linkbtn js-signout" type="button">Sign out</button></span>
     </p>
   </div>
 
@@ -191,8 +192,9 @@ const ARTISTS = {
 };
 const ORDER = ['vermeer', 'fabritius', 'church', 'bierstadt'];
 const STATUS = { stolen: 'Stolen in 1990', disputed: 'Disputed attribution', attributed: 'Attributed', private: 'Private collection' };
-// Visitors who aren't signed in see Puneeth's checkmarks, read-only.
+// Everyone sees Puneeth's checkmarks; only Puneeth can change them (the Firestore rules enforce this too).
 const OWNER = 'puneeth.uttla@gmail.com';
+const canEdit = () => !!user && (user.email || '').toLowerCase() === OWNER;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -262,7 +264,7 @@ function nice(d) {
 }
 function seenHTML(p) {
   const s = seen[p.id];
-  if (!user) return s ? `<span class="seen static">Seen${s.d ? ' ' + nice(s.d) : ''}</span>${s.n ? `<p class="seennote">${esc(s.n)}</p>` : ''}` : '';
+  if (!canEdit()) return s ? `<span class="seen static">Seen${s.d ? ' ' + nice(s.d) : ''}</span>${s.n ? `<p class="seennote">${esc(s.n)}</p>` : ''}` : '';
   if (!s) return `<button class="seen" type="button" data-act="mark" data-id="${p.id}" aria-pressed="false">Mark as seen</button>`;
   if (editing === p.id) return `
     <form class="seenform" data-id="${p.id}">
@@ -388,7 +390,7 @@ document.addEventListener('click', e => {
   if (t.dataset.jump) { jump(t.dataset.jump); return; }
   if (t.dataset.big) { openBig(t.dataset.big); return; }
   if (t.dataset.act === 'mark') { markSeen(t.dataset.id); return; }
-  if (t.dataset.act === 'edit') { if (!user) { signIn(); return; } editing = t.dataset.id; refresh(editing, true); return; }
+  if (t.dataset.act === 'edit') { if (!canEdit()) return; editing = t.dataset.id; refresh(editing, true); return; }
   if (t.dataset.act === 'cancel') { editing = null; refresh(t.dataset.id); return; }
   if (t.dataset.act === 'unmark') { unmarkSeen(t.dataset.id); return; }
 });
@@ -435,11 +437,11 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 // (Older entries were just the date string; norm() reads both.)
 const norm = v => typeof v === 'string' ? { d: v, n: '' } : { d: (v && v.d) || '', n: (v && v.n) || '' };
 const signIn = () => document.querySelector('.js-signin')?.click();
-const seenRef = () => doc(db, 'artSeen', user.email.toLowerCase());
+const seenRef = () => doc(db, 'artSeen', OWNER);
 function fail(err) { if (isDenied(err)) denied(); else alert('Couldn’t save that. Check your connection and try again.'); }
 
 async function markSeen(id) {
-  if (!user) { signIn(); return; }
+  if (!canEdit()) { if (!user) signIn(); return; }
   seen[id] = { d: today(), n: '' };
   refresh(id);
   try { await setDoc(seenRef(), { seen: { [id]: seen[id] } }, { merge: true }); }
@@ -476,18 +478,19 @@ function refresh(id, focus) {
   }
 }
 
-// Signed in: your own checkmarks. Signed out: Puneeth's, read-only.
+// Everyone watches Puneeth's list.
 function watch(account) {
   if (unsub) unsub();
   unsub = onSnapshot(doc(db, 'artSeen', account),
     snap => { const raw = (snap.exists() && snap.data().seen) || {}; seen = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, norm(v)])); render(); },
-    err => { if (isDenied(err) && user) denied(); });
+    err => {});
 }
 startGate({
   onSignedIn(u) {
     user = u; editing = null;
     document.querySelectorAll('.who-email').forEach(el => { el.textContent = u.email || ''; });
-    watch((u.email || '').toLowerCase());
+    if (!canEdit()) document.body.dataset.auth = 'viewer';
+    watch(OWNER); render();
   },
   onSignedOut() { user = null; seen = {}; editing = null; render(); watch(OWNER); },
 });
