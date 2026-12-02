@@ -9,6 +9,10 @@ import json, os, sys, time, traceback, urllib.parse, urllib.request
 EP = 'https://query.wikidata.org/sparql'
 UA = 'puneeth-alaina-art-tracker/1.0 (https://puneeth-alaina.com; run from GitHub Actions)'
 ARTISTS = {'vermeer': 'Q41264', 'church': 'Q366212', 'bierstadt': 'Q77132'}
+# Hand-curated artists are fetched by painting id (some of their works aren't linked to them on Wikidata).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from curated import FABRITIUS  # noqa: E402
+ITEMS = {'fabritius': [x[0] for x in FABRITIUS]}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw')
 log = []
 
@@ -34,9 +38,8 @@ def q(name, sparql):
 
 PAINTINGS = """
 SELECT ?p ?title ?img ?wp ?inc ?prec ?nature ?natureLabel ?h ?hu ?w ?wu WHERE {
-  ?p p:P170 ?cs . ?cs ps:P170 wd:%(a)s .
-  ?p wdt:P31/wdt:P279* wd:Q3305213 .
-  OPTIONAL { ?cs pq:P5102 ?nature }
+  %(sel)s
+  OPTIONAL { ?p p:P170 ?cs . ?cs pq:P5102 ?nature }
   OPTIONAL { ?p rdfs:label ?title FILTER(LANG(?title) = "en") }
   OPTIONAL { ?p wdt:P18 ?img }
   OPTIONAL { ?wp schema:about ?p ; schema:isPartOf <https://en.wikipedia.org/> }
@@ -49,7 +52,7 @@ SELECT ?p ?title ?img ?wp ?inc ?prec ?nature ?natureLabel ?h ?hu ?w ?wu WHERE {
 # Current holder: collection (P195) or location (P276) statements without an end date.
 HOLDERS = """
 SELECT ?p ?kind ?c ?start WHERE {
-  ?p wdt:P170 wd:%(a)s .
+  %(sel)s
   { ?p p:P195 ?st . ?st ps:P195 ?c . BIND("collection" AS ?kind) }
   UNION
   { ?p p:P276 ?st . ?st ps:P276 ?c . BIND("location" AS ?kind) }
@@ -59,19 +62,21 @@ SELECT ?p ?kind ?c ?start WHERE {
 
 INVENTORY = """
 SELECT ?p ?inv ?c WHERE {
-  ?p wdt:P170 wd:%(a)s ; p:P217 ?st . ?st ps:P217 ?inv .
+  %(sel)s
+  ?p p:P217 ?st . ?st ps:P217 ?inv .
   OPTIONAL { ?st pq:P195 ?c }
 }"""
 
 # Every external ID that has a URL pattern, so build.py can pick the one on the museum's own site.
 EXTIDS = """
 SELECT ?p ?fmt ?id WHERE {
-  ?p wdt:P170 wd:%(a)s ; ?d ?id .
+  %(sel)s
+  ?p ?d ?id .
   ?prop wikibase:directClaim ?d ; wikibase:propertyType wikibase:ExternalId ; wdt:P1630 ?fmt .
 }"""
 
 DESCRIBED = """
-SELECT ?p ?url WHERE { ?p wdt:P170 wd:%(a)s ; wdt:P973 ?url . }"""
+SELECT ?p ?url WHERE { %(sel)s ?p wdt:P973 ?url . }"""
 
 MUSEUMS = """
 SELECT ?c ?cLabel ?type ?typeLabel ?isMuseum ?site ?city ?cityLabel ?country ?countryLabel ?coord WHERE {
@@ -89,11 +94,13 @@ SELECT ?c ?cLabel ?type ?typeLabel ?isMuseum ?site ?city ?cityLabel ?country ?co
 def main():
     os.makedirs(OUT, exist_ok=True)
     holders = set()
-    for key, a in ARTISTS.items():
+    sels = {k: f'?p p:P170/ps:P170 wd:{a} . ?p wdt:P31/wdt:P279* wd:Q3305213 .' for k, a in ARTISTS.items()}
+    sels.update({k: 'VALUES ?p { ' + ' '.join('wd:' + x for x in ids) + ' }' for k, ids in ITEMS.items()})
+    for key, sel in sels.items():
         data = {}
         for name, tpl in [('paintings', PAINTINGS), ('holders', HOLDERS), ('inventory', INVENTORY),
                           ('extids', EXTIDS), ('described', DESCRIBED)]:
-            data[name] = q(f'{key}.{name}', tpl % {'a': a})
+            data[name] = q(f'{key}.{name}', tpl % {'sel': sel})
             time.sleep(2)
         for r in data['holders'] or []:
             holders.add(r['c'].rsplit('/', 1)[-1])

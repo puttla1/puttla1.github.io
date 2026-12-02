@@ -4,8 +4,8 @@ VERMEER is the full catalogue (Wikidata's list includes forgeries and former own
 DESC adds a short description to Church and Bierstadt highlights. MUSEUMS fixes names and cities.
 """
 
-# id, title, date, museum id, status, description
-# status: None (accepted), 'stolen', 'disputed'
+# id, title, date, museum id (None = take it from Wikidata), status, description
+# status: None (accepted), 'stolen', 'disputed', 'private' (only the first counts toward the goal)
 VERMEER = [
     ('Q32234', 'Diana and Her Companions', 'c. 1653–54', 'Q221092', None,
      'An early mythological scene of the goddess and her nymphs at dusk. It shows Vermeer still working as a history painter, before the quiet interiors.'),
@@ -82,6 +82,39 @@ VERMEER = [
     ('Q3739200', 'Girl with a Flute', 'c. 1665–75', 'Q214867', 'disputed',
      'A small panel of a girl in a striped hat. In 2022 the National Gallery concluded it was painted by someone in Vermeer’s circle, not by Vermeer.'),
 ]
+
+FABRITIUS = [
+    ('Q17319777', 'The Beheading of John the Baptist', 'c. 1640', None, None,
+     'An early, violent history painting from the years he trained with Rembrandt in Amsterdam.'),
+    ('Q11838000', 'The Raising of Lazarus', 'c. 1643', None, None,
+     'A large early picture of Christ calling Lazarus from the tomb, close to Rembrandt in its drama and light.'),
+    ('Q47087527', 'Hera Hiding during the Battle of the Gods and Giants', 'c. 1643', None, None,
+     'The goddess takes cover while the gods fight the giants. One of a group of early mythological scenes only recently recognized as his.'),
+    ('Q19689027', 'Hagar and the Angel', 'c. 1643–45', 'Q15638014', 'private',
+     'An angel finds Hagar in the wilderness. Owned by the private Leiden Collection, so it’s usually seen only on loan.'),
+    ('Q7232330', 'Portrait of a Seated Woman with a Handkerchief', 'c. 1644', None, None,
+     'A quiet portrait of an older woman, once attributed to Rembrandt.'),
+    ('Q18720461', 'Self-Portrait', 'c. 1645', None, None,
+     'A rough, unflattering early self-portrait in thick, scraped paint. The Boijmans’ main building is closed for renovation, so check where it’s on view.'),
+    ('Q20538550', 'Mercury and Aglauros', 'c. 1645–47', None, None,
+     'Mercury turns Aglauros to stone for blocking his way to her sister. Long given to another Rembrandt pupil; recognized as Fabritius in 1986.'),
+    ('Q20880987', 'Mercury and Argus', 'c. 1645–47', None, None,
+     'Mercury lulls the hundred-eyed Argus to sleep before killing him. A companion to the Boston picture.'),
+    ('Q20177232', 'A Girl with a Broom', 'c. 1646–51', 'Q214867', 'disputed',
+     'A girl leans on a broom beside a well. It carries Rembrandt’s signature, and the National Gallery gives it to Rembrandt’s workshop, possibly Fabritius.'),
+    ('Q17324371', 'Portrait of Abraham de Potter', '1649', None, None,
+     'An Amsterdam silk merchant against a pale, sunlit wall: the light background that set Fabritius apart from Rembrandt.'),
+    ('Q18162507', 'A View of Delft', '1652', None, None,
+     'A tiny, strangely angled street scene with a musical instrument seller and Delft’s Nieuwe Kerk, probably made for a perspective box.'),
+    ('Q13726073', 'The Goldfinch', '1654', None, None,
+     'A pet goldfinch chained to its feeder against a bright plaster wall, painted the year he died. The painting at the center of Donna Tartt’s novel.'),
+    ('Q18209644', 'The Sentry', '1654', None, None,
+     'A soldier dozes by a city gate while his dog keeps watch, painted months before the explosion that killed him.'),
+    ('Q18210290', 'Young Man in a Fur Cap', '1654', None, None,
+     'Probably a self-portrait, set against a pale sky, from the last year of his life.'),
+]
+
+CATALOGS = {'vermeer': VERMEER, 'fabritius': FABRITIUS}
 
 DESC = {
     # Church
