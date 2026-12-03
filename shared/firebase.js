@@ -6,7 +6,7 @@ import {
   getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence,
   collection, doc, getDoc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 
@@ -23,11 +23,42 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 // Keep a copy on the device so the list opens instantly and works with bad signal in a store.
-let db;
+let db, persistent = true;
 try {
   db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 } catch (e) {
   db = initializeFirestore(app, {});
+  persistent = false;
+}
+
+// That on-device copy is shared by every account that signs in on this browser, so a
+// different account could see the previous account's data for a moment before the
+// database says no. Remember whose data is cached; wipe it when someone else signs in,
+// and on sign-out.
+const OWNER_KEY = 'fs.cacheOwner';
+function getOwner() { try { return localStorage.getItem(OWNER_KEY); } catch (e) { return null; } }
+function setOwner(v) {
+  try { localStorage.setItem(OWNER_KEY, v); return localStorage.getItem(OWNER_KEY) === v; }
+  catch (e) { return false; }
+}
+// Other open tabs of the site hold the copy open; ask them to let go, then reload them.
+const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('fs-cache') : null;
+if (tabs) tabs.onmessage = e => {
+  if (e.data !== 'release') return;
+  setState('loading');
+  terminate(db).catch(() => {});
+  setTimeout(() => location.reload(), 1500);
+};
+async function clearCache() {
+  try { await terminate(db); } catch (e) { /* already stopped */ }
+  for (let i = 0; i < 5; i++) {
+    try { await clearIndexedDbPersistence(db); return true; }
+    catch (e) {
+      if (tabs && i === 0) tabs.postMessage('release');
+      await new Promise(r => setTimeout(r, 250));
+    }
+  }
+  return false;
 }
 export { db, collection, doc, getDoc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp };
 
@@ -58,12 +89,29 @@ export function startGate({ onSignedIn, onSignedOut }) {
       }
     }
   }
-  const out = () => signOut(auth);
+  async function out() {
+    await signOut(auth);
+    if (!persistent) return;
+    setState('loading');
+    setOwner((await clearCache()) ? '' : 'unknown');
+    location.reload();
+  }
   document.querySelectorAll('.js-signin').forEach(b => b.addEventListener('click', signIn));
   document.querySelectorAll('.js-signout').forEach(b => b.addEventListener('click', out));
 
-  onAuthStateChanged(auth, user => {
+  onAuthStateChanged(auth, async user => {
     if (user) {
+      if (persistent) {
+        const owner = getOwner();
+        if (owner === '') {
+          setOwner(user.uid);                      // wiped at sign-out, nothing to clear
+        } else if (owner !== user.uid && setOwner(user.uid)) {
+          setState('loading');                     // may hold another account's data
+          await clearCache();
+          location.reload();
+          return;
+        }
+      }
       document.querySelectorAll('.who').forEach(el => { el.textContent = user.email || ''; });
       setState('in');
       onSignedIn(user);

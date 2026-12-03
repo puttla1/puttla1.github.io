@@ -37,7 +37,7 @@ To add a page: create `new-page-name/index.html` (a complete HTML document) and 
 
 ## Shared lists (Firebase)
 
-`to-do/`, `grocery-list/`, `calendar/`, `fitness/`, `wedding-venues/` and `engagement-gifts/` read and write a shared Firestore database (project `puneeth-alaina`) through `shared/firebase.js`. Visitors sign in with Google on every one of these pages (the to-do list included, since Nov 2026); the Firestore security rules decide which accounts can see or edit anything. A page's sign-in screen only hides the page: the rules for its collections (`todo` and `meta` for the to-do list) are what actually keep other people out. The Firebase config in `shared/firebase.js` is public by design.
+`to-do/`, `grocery-list/`, `calendar/`, `fitness/`, `wedding-venues/` and `engagement-gifts/` read and write a shared Firestore database (project `puneeth-alaina`) through `shared/firebase.js`. Visitors sign in with Google on every one of these pages (the to-do list included, since Nov 2026); the Firestore security rules decide which accounts can see or edit anything. A page's sign-in screen only hides the page: the rules for its collections (`todo` and `meta` for the to-do list) are what actually keep other people out. The Firebase config in `shared/firebase.js` is public by design. Each browser keeps an on-device copy of the data so lists open instantly and work offline; `shared/firebase.js` wipes that copy (and reloads the page) when a different account signs in on the same browser, and on sign-out, so one account never sees another's data even for a moment.
 
 ## Locked pages (`mexico-vacation/`, `india-trip/`)
 
