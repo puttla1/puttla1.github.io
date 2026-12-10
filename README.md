@@ -23,6 +23,7 @@ Each page lives in its own folder as `index.html`:
 | `procore-financials/index.html` | puneeth-alaina.com/procore-financials |
 | `art/index.html` | puneeth-alaina.com/art (paintings to see; sign in to check off) |
 | `url/index.html` | puneeth-alaina.com/url (short links, sign-in to make; each link opens at puneeth-alaina.com/abcd) |
+| `getting-to-know-you/index.html` | puneeth-alaina.com/getting-to-know-you (Alaina’s family fills it in from personal links; sign in to see links and answers) |
 
 To add a page: create `new-page-name/index.html` (a complete HTML document) and add a link to it in the root `index.html`.
 
@@ -87,6 +88,33 @@ match /links/{code} {
   allow get: if code.matches('[a-z]{4}');
 }
 ```
+
+## Getting to know you (`getting-to-know-you/`)
+
+The paper "Getting to Know You" sheet as a form, for Alaina's side of the family: Jonathan, Jana and Cooper Milam, Alaina, Barbara Griffin, Lilly Morrison, and Puneeth (the `FAMILY` list at the top of the page script). Nobody signs in to fill it in. Each person has a personal link, `puneeth-alaina.com/getting-to-know-you/#k=<code>`, and only someone with that link can open or save that person's sheet. The links are not in this repo: opening the page with no code and signing in as Puneeth or Alaina lists everyone with Copy link / Text it / Open, whether they've filled it out, and their answers. A person with no link yet gets a "Make link" button there.
+
+Collections: `familyInvites/{code}` = `{ name, at }`, and `familyForms/{code}` = `{ name, a, at }` where `a` holds the answers (only the ones filled in, all strings): `bdayMonth` (1–12), `bdayDay`, `nick`, `grade`, the favorites `food`, `color`, `hobby`, `store`, `snack`, `movie`, `restaurant`, `outdoor`, `book`, `drink`, `scent`, `treat`, the This or That picks `booksMovie`, `sweetSalty`, `musicPodcasts`, `sunriseSunset`, `mountainsBeaches`, `nightOutIn`, `earlyBirdNightOwl` (value is the word picked, e.g. `Books`), `phone`, `email`, `interests`, `happiest`. Each save replaces the whole doc, so people can come back to their link and change answers. The family side calls the Firestore REST API with no sign-in; unsent answers are kept in that browser's storage as a draft.
+
+The Firestore rules have this block (above the approved-accounts catch-all, which is what lets Puneeth and Alaina list everything and make links):
+
+```
+match /familyInvites/{code} {
+  allow get: if code.matches('[a-z2-9]{12}');
+}
+match /familyForms/{code} {
+  allow get: if code.matches('[a-z2-9]{12}')
+    && exists(/databases/$(database)/documents/familyInvites/$(code));
+  allow create, update: if code.matches('[a-z2-9]{12}')
+    && exists(/databases/$(database)/documents/familyInvites/$(code))
+    && request.resource.data.keys().hasOnly(['name', 'a', 'at'])
+    && request.resource.data.name == get(/databases/$(database)/documents/familyInvites/$(code)).data.name
+    && request.resource.data.a is map
+    && request.resource.data.a.size() <= 40
+    && request.resource.data.at is timestamp;
+}
+```
+
+To cut off a link, delete its `familyInvites` doc; that person's saved answers stay but can no longer be opened or changed with the old link.
 
 ## Paintings to see (`art/`)
 

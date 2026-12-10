@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Getting to Know You</title>
+<meta property="og:title" content="Getting to Know You">
+<meta property="og:description" content="A little getting-to-know-you sheet from Puneeth &amp; Alaina.">
+<meta name="theme-color" content="#E8EEE9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Birthstone+Bounce:wght@500&family=Oranienbaum&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* The paper "Getting to Know You" sheet, rebuilt as a form: sage frame, script headings on brush strokes,
+   small-caps labels on ruled lines, and "This or That" words you circle with a pen. */
+:root{--bg:#E8EEE9;--paper:#FFFFFF;--frame:#C2CFC5;--sage:#BCCABF;--sage-deep:#7E9785;--sage-soft:#EEF3EF;
+  --ink:#161616;--pen:#1F3C6E;--muted:#5E6661;--bad:#B42318;
+  --f-script:"Birthstone Bounce","Brush Script MT",cursive;--f-label:"Oranienbaum","Didot","Bodoni 72",Georgia,serif;
+  --f-body:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 64' preserveAspectRatio='none'%3E%3Cpath fill='%23BCCABF' d='M14 20C70 9 150 12 230 10C262 9 292 8 312 13L304 18L316 22L303 27L315 32L301 37L312 42C276 50 214 50 150 51C100 52 52 55 18 52L26 47L8 43L22 38L6 33L20 28L4 24Z'/%3E%3Cpath d='M40 21H210M84 30H292M30 41H168M204 45H298M120 15H270' stroke='%23fff' stroke-width='1.3' opacity='.55'/%3E%3C/svg%3E");
+  color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+.page{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 10px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.paper{background:var(--paper);border:7px solid var(--frame);border-radius:6px;padding:28px 18px 30px;box-shadow:0 1px 2px rgba(30,50,40,.06),0 12px 30px -18px rgba(30,50,40,.25)}
+@media (min-width:760px){.page{padding-top:40px}.paper{border-width:12px;padding:44px 56px 48px}}
+
+/* Script headings */
+.title{font-family:var(--f-script);font-weight:500;font-size:clamp(54px,15vw,112px);line-height:1;text-align:center;margin:0;letter-spacing:.005em}
+.hello{text-align:center;color:var(--muted);margin:14px auto 0;max-width:44ch;font-size:15px}
+@media (min-width:760px){.hello{margin-top:26px;font-size:16px}}
+.hello:empty{display:none}
+h2.brush{position:relative;isolation:isolate;font-family:var(--f-script);font-weight:500;font-size:clamp(40px,10.5vw,54px);line-height:1;margin:34px auto 14px;width:max-content;max-width:100%;padding:4px 18px 8px}
+h2.brush::before{content:"";position:absolute;z-index:-1;left:-8px;right:-14px;top:30%;bottom:-2px;background:var(--brush) center/100% 100% no-repeat}
+h2.brush.left{margin-left:0}
+@media (min-width:760px){h2.brush.left{margin-left:-6px}}
+
+/* Labeled lines */
+.lab{font-family:var(--f-label);text-transform:uppercase;font-size:19px;letter-spacing:.035em;line-height:1.1;white-space:nowrap;-webkit-text-stroke:.3px currentColor;padding-bottom:3px}
+@media (min-width:760px){.lab{font-size:21px}}
+.line{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 10px;margin:0 0 14px}
+.line > .lab{flex:0 0 auto}
+.line > input,.line > textarea,.line > .fill{flex:1 1 150px;min-width:0}
+input,textarea,select{font:inherit;font-family:var(--f-body);font-weight:500;font-size:17px;color:var(--pen);background:transparent;border:0;border-radius:0;margin:0;
+  border-bottom:2.5px solid var(--ink);padding:4px 4px 2px;line-height:1.35;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{outline:none;background:var(--sage-soft);border-bottom-color:var(--sage-deep)}
+input::placeholder,textarea::placeholder{color:#A3ABA5;font-weight:400}
+textarea{display:block;resize:none;overflow:hidden;--lh:28px;line-height:var(--lh);padding:0 4px;min-height:calc(var(--lh) + 2px);border-bottom:0;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 2.5px),var(--ink) calc(var(--lh) - 2.5px),var(--ink) var(--lh));background-attachment:local}
+textarea:focus{background-color:var(--sage-soft);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 2.5px),var(--sage-deep) calc(var(--lh) - 2.5px),var(--sage-deep) var(--lh))}
+.fill.name{border-bottom:2.5px solid var(--ink);padding:4px 4px 2px;font-weight:500;font-size:17px;color:var(--pen);line-height:1.35;min-height:30px}
+.fill.bday{display:flex;gap:10px}
+.fill.bday select{flex:1 1 auto;min-width:0;padding-right:22px;cursor:pointer;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235E6661' stroke-width='1.6'/%3E%3C/svg%3E") right 4px center/11px 8px no-repeat}
+.fill.bday select:focus{background-color:var(--sage-soft)}
+.fill.bday select.day{flex:0 1 92px}
+select.empty{color:#A3ABA5;font-weight:400}
+select option{color:var(--ink)}
+
+/* Layout: one column on phones, the paper's two columns on wider screens */
+.top{margin-top:26px}
+@media (min-width:760px){
+  .top{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;margin-top:40px}
+  .cols{display:grid;grid-template-columns:1.12fr 1fr;column-gap:52px;align-items:start}
+}
+
+/* This or That: tap a word to circle it */
+.tot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:14px;row-gap:6px;max-width:440px;margin:0 auto}
+.tot .or{font-family:var(--f-label);font-size:19px;letter-spacing:.035em;-webkit-text-stroke:.3px currentColor;color:var(--ink)}
+.pick{position:relative;font-family:var(--f-label);text-transform:uppercase;font-size:20px;letter-spacing:.035em;-webkit-text-stroke:.3px currentColor;line-height:1;
+  color:var(--ink);background:none;border:0;padding:13px 12px;border-radius:30px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pick.a{justify-self:end}
+.pick.b{justify-self:start}
+.pick:hover{background:var(--sage-soft)}
+.pick:focus-visible{outline:2px solid var(--sage-deep);outline-offset:2px}
+.pick .ring{position:absolute;left:-6px;right:-6px;top:0;bottom:0;width:calc(100% + 12px);height:100%;fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .38s ease;pointer-events:none;overflow:visible}
+.pick[aria-pressed="true"] .ring{stroke-dashoffset:0;opacity:1}
+.pick[aria-pressed="true"]{color:var(--pen)}
+@media (min-width:760px){.tot .or,.pick{font-size:21px}}
+
+/* Contact: line with the label under it, like the paper */
+.under{margin:0 auto 18px;max-width:440px}
+.under input{display:block;width:100%;text-align:center}
+.under label{display:block;text-align:center;font-family:var(--f-label);font-size:15px;letter-spacing:.05em;-webkit-text-stroke:.2px currentColor;margin-top:5px}
+
+/* More about me */
+.more .line{margin-bottom:18px;align-items:flex-start}
+.more .lab{padding-top:7px}
+.more .line > textarea{flex-basis:220px}
+
+/* Send */
+.send{margin-top:30px;text-align:center}
+.btn{font:inherit;font-family:var(--f-body);font-weight:600;font-size:17px;border-radius:999px;padding:15px 28px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff;
+  min-width:min(100%,300px);transition:background .15s,color .15s,border-color .15s;touch-action:manipulation}
+.btn:hover{background:#2E3B33;border-color:#2E3B33}
+.btn:focus-visible{outline:3px solid var(--sage-deep);outline-offset:3px}
+.btn:disabled{cursor:default;background:var(--sage-soft);border-color:var(--sage);color:var(--sage-deep)}
+a.btn{display:inline-block;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--frame);min-width:0;padding:9px 16px;font-size:15px}
+.btn.ghost:hover{border-color:var(--sage-deep);background:var(--sage-soft)}
+.msg{margin:14px auto 0;max-width:46ch;font-size:15px;color:var(--muted);min-height:22px}
+.msg.good{color:#2F5D3E;font-weight:500}
+.msg.bad{color:var(--bad)}
+.privacy{margin:22px auto 0;max-width:52ch;text-align:center;font-size:13px;color:var(--muted)}
+
+/* States */
+[data-mode-show]{display:none}
+body[data-mode="loading"] [data-mode-show="loading"],body[data-mode="bad"] [data-mode-show="bad"],
+body[data-mode="form"] [data-mode-show="form"],body[data-mode="admin"] [data-mode-show="admin"]{display:block}
+.note{text-align:center;color:var(--muted);margin:34px auto 6px;max-width:42ch}
+.note b{color:var(--ink);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+footer a{color:inherit}
+
+/* Puneeth & Alaina's view (sign-in gate from shared/firebase.js sets body[data-auth]) */
+[data-show]{display:none}
+body[data-auth="loading"] [data-show="loading"],body[data-auth="out"] [data-show="out"],
+body[data-auth="in"] [data-show="in"],body[data-auth="denied"] [data-show="denied"]{display:block}
+.gate{text-align:center}
+.gate .small{font-size:14px;color:var(--muted);margin-top:26px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.admin h2.brush{margin-top:30px}
+.admin .lede{text-align:center;color:var(--muted);margin:0 auto 18px;max-width:52ch;font-size:15px}
+.people{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.person{border-bottom:1px solid var(--frame);padding:14px 2px}
+.person .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.person .pname{font-family:var(--f-label);text-transform:uppercase;font-size:20px;letter-spacing:.035em;-webkit-text-stroke:.3px currentColor;flex:1 1 180px}
+.status{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:#F1F1EE;color:var(--muted);white-space:nowrap}
+.status.done{background:var(--sage-soft);color:#2F5D3E}
+.person .acts{display:flex;flex-wrap:wrap;gap:8px}
+.person details{margin-top:10px}
+.person summary{cursor:pointer;font-size:14px;color:var(--muted)}
+.answers{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:4px 16px;margin:10px 0 4px;font-size:15px}
+.answers dt{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.035em;font-size:15px;color:var(--muted);padding-top:2px}
+.answers dd{margin:0;color:var(--pen);font-weight:500;overflow-wrap:anywhere}
+.admin .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0}
+.admin .msg{text-align:center}
+.signed{margin-top:26px;text-align:center;font-size:13px;color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){.pick .ring{transition:none}.btn{transition:none}}
+</style>
+<link rel="icon" href="/icons/amp.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/amp-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/amp-180.png">
+</head>
+<body data-mode="loading">
+<main class="page">
+<article class="paper">
+  <h1 class="title">Getting to Know You</h1>
+  <p class="hello" id="hello"></p>
+
+  <div data-mode-show="loading"><p class="note">Loading…</p></div>
+
+  <div data-mode-show="bad">
+    <p class="note" id="badMsg">This link isn’t working. Ask Puneeth or Alaina to send yours again.</p>
+  </div>
+
+  <!-- The form. Fields are filled in by the script from the lists at the top of it. -->
+  <form id="form" data-mode-show="form" novalidate>
+    <div class="top">
+      <div class="line"><span class="lab">Name</span><span class="fill name" id="nameLine"></span></div>
+      <div class="line"><label class="lab" for="bdayMonth">Birthday</label>
+        <span class="fill bday"><select id="bdayMonth" data-k="bdayMonth" aria-label="Birthday month"></select><select id="bdayDay" class="day" data-k="bdayDay" aria-label="Birthday day"></select></span></div>
+      <div class="line"><label class="lab" for="f_nick">Nickname</label><input id="f_nick" data-k="nick" maxlength="80" autocomplete="off" enterkeyhint="next"></div>
+      <div class="line"><label class="lab" for="f_grade">Grade</label><input id="f_grade" data-k="grade" maxlength="80" autocomplete="off" enterkeyhint="next"></div>
+    </div>
+    <div class="cols">
+      <section aria-labelledby="h-fav">
+        <h2 class="brush" id="h-fav">My favorites</h2>
+        <div id="favs"></div>
+      </section>
+      <div>
+        <section aria-labelledby="h-tot">
+          <h2 class="brush" id="h-tot">This or That</h2>
+          <div class="tot" id="tot"></div>
+        </section>
+        <section aria-labelledby="h-contact">
+          <h2 class="brush" id="h-contact">Contact</h2>
+          <div class="under"><input id="f_phone" data-k="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" enterkeyhint="next"><label for="f_phone">PHONE</label></div>
+          <div class="under"><input id="f_email" data-k="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="next"><label for="f_email">EMAIL</label></div>
+        </section>
+      </div>
+    </div>
+    <section class="more" aria-labelledby="h-more">
+      <h2 class="brush left" id="h-more">More about Me</h2>
+      <div id="more"></div>
+    </section>
+    <div class="send">
+      <button class="btn" type="submit" id="send">Send to Puneeth &amp; Alaina</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </div>
+    <p class="privacy">Skip anything you like. Only Puneeth and Alaina can see your answers, and you can come back to this link anytime to change them.</p>
+  </form>
+
+  <!-- Puneeth & Alaina: personal links and answers -->
+  <div data-mode-show="admin" class="admin">
+    <div class="gate" data-show="loading"><p class="note">Loading…</p></div>
+    <div class="gate" data-show="out">
+      <p class="note">This page is for Alaina’s family. Open the personal link that Puneeth or Alaina sent you.</p>
+      <p class="small">Puneeth or Alaina? <button class="linkbtn js-signin" type="button">Sign in</button> to see everyone’s links and answers.</p>
+    </div>
+    <div class="gate" data-show="denied">
+      <p class="note"><span class="who"></span> can’t see the answers.</p>
+      <button class="btn ghost js-signout" type="button">Use a different account</button>
+    </div>
+    <div data-show="in">
+      <h2 class="brush">Alaina’s family</h2>
+      <p class="lede">Each person has their own link: only someone with that link can fill in their sheet. Text each one their link.</p>
+      <ul class="people" id="people"></ul>
+      <div class="tools"><button class="btn ghost" type="button" id="copyAll">Copy all links</button></div>
+      <p class="msg" id="adminMsg" role="status" aria-live="polite"></p>
+      <p class="signed">Signed in as <span class="who"></span>. <button class="linkbtn js-signout" type="button">Sign out</button></p>
+    </div>
+  </div>
+</article>
+<footer>puneeth-alaina.com</footer>
+</main>
+
+<script type="module">
+// Answers live in Firestore (project puneeth-alaina). Each family member's personal link carries a random code (#k=…):
+//   familyInvites/{code} = { name, at }            made by Puneeth or Alaina (signed in) or by the claude-helper account
+//   familyForms/{code}   = { name, a: {answers}, at }   one doc per person, replaced on every save
+// The Firestore rules let someone holding a code read that one invite and read/save that one person's answers.
+// Nobody can list them without signing in as Puneeth or Alaina. The family side uses plain REST calls (no sign-in).
+const KEY = 'AIzaSyC5cboQtAIZw_FyNPccAoyL7UcECDB3FPA';
+const BASE = 'https://firestore.googleapis.com/v1/projects/puneeth-alaina/databases/(default)/documents';
+const SITE = 'https://puneeth-alaina.com/getting-to-know-you/';
+const FAMILY = ['Jonathan Milam', 'Jana Milam', 'Cooper Milam', 'Alaina Milam', 'Barbara Griffin', 'Lilly Morrison', 'Puneeth Uttla'];
+const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';   // 12 of these; the rules expect [a-z2-9]{12}
+
+// The sheet, in paper order. Keys are what's stored in `a`; keep them stable.
+const FAVS = [['food', 'Food'], ['color', 'Color'], ['hobby', 'Hobby'], ['store', 'Store'], ['snack', 'Snack'], ['movie', 'Movie'],
+  ['restaurant', 'Restaurant'], ['outdoor', 'Outdoor activity'], ['book', 'Book'], ['drink', 'Drink'], ['scent', 'Scent'], ['treat', 'Treat']];
+const TOT = [['booksMovie', 'Books', 'Movie'], ['sweetSalty', 'Sweet', 'Salty'], ['musicPodcasts', 'Music', 'Podcasts'],
+  ['sunriseSunset', 'Sunrise', 'Sunset'], ['mountainsBeaches', 'Mountains', 'Beaches'], ['nightOutIn', 'Night out', 'Night in'],
+  ['earlyBirdNightOwl', 'Early bird', 'Night owl']];
+const MORE = [['interests', 'My interests'], ['happiest', 'I am happiest when']];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const $ = id => document.getElementById(id);
+const setMode = m => { document.body.dataset.mode = m; };
+const firstName = n => (n || '').split(' ')[0];
+const el = (tag, props = {}, ...kids) => {
+  const { dataset, ...rest } = props;
+  const e = Object.assign(document.createElement(tag), rest);
+  if (dataset) Object.assign(e.dataset, dataset);
+  e.append(...kids);
+  return e;
+};
+
+function codeFromUrl() {
+  const m = (location.hash + '&' + location.search).match(/[#?&]k=([A-Za-z0-9]+)/);
+  return m ? m[1].toLowerCase() : '';
+}
+
+/* ---------- Building the sheet ---------- */
+function build() {
+  const favs = $('favs');
+  for (const [k, label] of FAVS) {
+    const id = 'f_' + k;
+    favs.append(el('div', { className: 'line' },
+      el('label', { className: 'lab', htmlFor: id, textContent: label }),
+      el('input', { id, maxLength: 120, autocomplete: 'off', enterKeyHint: 'next', dataset: { k } })));
+  }
+  const ring = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'ring'); s.setAttribute('viewBox', '0 0 120 50'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('pathLength', '1');
+    p.setAttribute('d', 'M74 4C34 2 5 11 5 26C5 41 36 47 64 46C97 45 116 37 115 23C114 10 92 4 57 6C45 7 34 9 27 13');
+    s.append(p);
+    return s;
+  };
+  const tot = $('tot');
+  for (const [k, a, b] of TOT) {
+    const mk = (word, side) => {
+      const btn = el('button', { type: 'button', className: 'pick ' + side, dataset: { k, v: word } }, el('span', { textContent: word }), ring());
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', `${word} (${a} or ${b})`);
+      btn.addEventListener('click', () => {
+        const on = btn.getAttribute('aria-pressed') !== 'true';
+        tot.querySelectorAll(`.pick[data-k="${k}"]`).forEach(x => x.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        changed();
+      });
+      return btn;
+    };
+    tot.append(mk(a, 'a'), el('span', { className: 'or', textContent: 'OR', ariaHidden: 'true' }), mk(b, 'b'));
+  }
+  const more = $('more');
+  for (const [k, label] of MORE) {
+    const id = 'f_' + k;
+    const ta = el('textarea', { id, rows: 1, maxLength: 1000, dataset: { k } });
+    more.append(el('div', { className: 'line' }, el('label', { className: 'lab', htmlFor: id, textContent: label }), ta));
+  }
+  const m = $('bdayMonth'), d = $('bdayDay');
+  m.append(el('option', { value: '', textContent: 'Month' }), ...MONTHS.map((n, i) => el('option', { value: String(i + 1), textContent: n })));
+  d.append(el('option', { value: '', textContent: 'Day' }), ...Array.from({ length: 31 }, (_, i) => el('option', { value: String(i + 1), textContent: String(i + 1) })));
+
+  const form = $('form');
+  form.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') grow(e.target); changed(); });
+  form.addEventListener('change', changed);
+  // Enter moves to the next box instead of sending the form half-done.
+  form.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    const boxes = [...form.querySelectorAll('input,select,textarea')];
+    const next = boxes[boxes.indexOf(e.target) + 1];
+    if (next) next.focus(); else e.target.blur();
+  });
+}
+
+function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+
+function readForm() {
+  const a = {};
+  for (const f of $('form').querySelectorAll('[data-k]:is(input,select,textarea)')) {
+    const v = f.value.trim();
+    if (v) a[f.dataset.k] = v;
+  }
+  for (const b of $('tot').querySelectorAll('.pick[aria-pressed="true"]')) a[b.dataset.k] = b.dataset.v;
+  return a;
+}
+function fillForm(a) {
+  for (const f of $('form').querySelectorAll('[data-k]:is(input,select,textarea)')) {
+    f.value = a[f.dataset.k] || '';
+    if (f.tagName === 'TEXTAREA') grow(f);
+  }
+  for (const b of $('tot').querySelectorAll('.pick')) b.setAttribute('aria-pressed', a[b.dataset.k] === b.dataset.v ? 'true' : 'false');
+  paintSelects();
+}
+function paintSelects() { for (const s of document.querySelectorAll('.bday select')) s.classList.toggle('empty', !s.value); }
+const same = (x, y) => JSON.stringify(Object.entries(x).sort()) === JSON.stringify(Object.entries(y).sort());
+
+/* ---------- Family side: plain REST with the code ---------- */
+let code = '', person = '', saved = null, everSaved = false, draftTimer = 0;
+const draftKey = () => 'gtky.draft.' + code;
+
+async function getDoc(path) {
+  const r = await fetch(`${BASE}/${path}?key=${KEY}`, { cache: 'no-store' });
+  if (r.status === 404) return null;
+  if (!r.ok) { const e = new Error('Firestore said ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+function answersOf(docJson) {
+  const f = docJson && docJson.fields && docJson.fields.a && docJson.fields.a.mapValue && docJson.fields.a.mapValue.fields || {};
+  const a = {};
+  for (const [k, v] of Object.entries(f)) if (typeof v.stringValue === 'string') a[k] = v.stringValue;
+  return a;
+}
+
+function say(text, kind) { const m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+function changed() {
+  paintSelects();
+  if (!code) return;
+  const a = readForm();
+  const dirty = !same(a, saved || {});
+  const btn = $('send');
+  if (everSaved) {
+    btn.disabled = !dirty;
+    btn.textContent = dirty ? 'Save changes' : 'Saved';
+    if (dirty && $('msg').classList.contains('good')) say('');
+  }
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    try {
+      if (dirty) localStorage.setItem(draftKey(), JSON.stringify({ t: Date.now(), a }));
+      else localStorage.removeItem(draftKey());
+    } catch (e) { /* storage off: no draft, that's fine */ }
+  }, 300);
+}
+
+async function startFamily() {
+  setMode('loading');
+  let invite;
+  try {
+    invite = await getDoc('familyInvites/' + code);
+  } catch (e) {
+    if (e.status === 403 || e.status === 400) invite = null;
+    else { $('badMsg').textContent = 'Couldn’t load the sheet. Check your connection and refresh the page.'; setMode('bad'); return; }
+  }
+  const name = invite && invite.fields && invite.fields.name && invite.fields.name.stringValue;
+  if (!name) { setMode('bad'); return; }
+  person = name;
+  document.title = 'Getting to Know You · ' + firstName(name);
+  $('nameLine').textContent = name;
+  $('hello').textContent = `Hi ${firstName(name)}! Fill in as much or as little as you like.`;
+
+  let existing = null;
+  try { existing = await getDoc('familyForms/' + code); } catch (e) { /* show a blank sheet; saving will report any problem */ }
+  saved = existing ? answersOf(existing) : {};
+  everSaved = !!existing;
+  const savedAt = existing && existing.fields && existing.fields.at && Date.parse(existing.fields.at.timestampValue) || 0;
+  let start = saved, fromDraft = false;
+  try {
+    const d = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+    if (d && d.a && d.t > savedAt && !same(d.a, saved)) { start = d.a; fromDraft = true; }
+  } catch (e) { /* no draft */ }
+  fillForm(start);
+  setMode('form');
+  if (everSaved) { $('send').textContent = 'Saved'; $('send').disabled = true; }
+  changed();
+  if (fromDraft) say('Picked up where you left off. Tap the button when you’re ready to send.');
+  else if (everSaved) say('You’ve already sent this. Change anything and save again.');
+  document.querySelectorAll('#more textarea').forEach(grow);
+}
+
+async function send(e) {
+  e.preventDefault();
+  const a = readForm();
+  if (!Object.keys(a).length) { say('Fill in a few answers first.', 'bad'); return; }
+  const btn = $('send');
+  btn.disabled = true; btn.textContent = 'Sending…'; say('');
+  const fields = {};
+  for (const [k, v] of Object.entries(a)) fields[k] = { stringValue: v };
+  const body = { fields: { name: { stringValue: person }, a: { mapValue: { fields } }, at: { timestampValue: new Date().toISOString() } } };
+  try {
+    const r = await fetch(`${BASE}/familyForms/${code}?key=${KEY}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('Firestore said ' + r.status);
+    const first = !everSaved;
+    saved = a; everSaved = true;
+    try { localStorage.removeItem(draftKey()); } catch (err) {}
+    btn.textContent = 'Saved'; btn.disabled = true;
+    say(first ? `Sent! Thank you, ${firstName(person)}. You can come back to this link anytime to change your answers.` : 'Saved your changes.', 'good');
+  } catch (err) {
+    btn.disabled = false; btn.textContent = everSaved ? 'Save changes' : 'Send to Puneeth & Alaina';
+    say('Couldn’t send. Check your connection and try again. Your answers are still here.', 'bad');
+  }
+}
+
+/* ---------- Puneeth & Alaina's view ---------- */
+async function startAdmin() {
+  setMode('admin');
+  document.body.dataset.auth = 'loading';
+  const fb = await import('/shared/firebase.js');
+  const { db, collection, doc, onSnapshot, setDoc, serverTimestamp, startGate, denied, isDenied } = fb;
+  let invites = [], forms = {}, unsub = [];
+
+  const linkFor = c => SITE + '#k=' + c;
+  const adminSay = (t, bad) => { const m = $('adminMsg'); m.textContent = t || ''; m.className = 'msg' + (bad ? ' bad' : ''); };
+  const newCode = () => { const b = new Uint32Array(12); crypto.getRandomValues(b); return [...b].map(n => CODE_CHARS[n % CODE_CHARS.length]).join(''); };
+  async function copy(text, btn, label) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const t = el('textarea', { value: text }); document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
+    if (btn) { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = label; }, 1500); }
+  }
+  const inviteFor = name => invites.filter(i => i.name === name).sort((x, y) => x.t - y.t)[0];
+
+  function answerList(a) {
+    const dl = el('dl', { className: 'answers' });
+    const add = (label, v) => { if (v) dl.append(el('dt', { textContent: label }), el('dd', { textContent: v })); };
+    add('Birthday', a.bdayMonth ? `${MONTHS[a.bdayMonth - 1]}${a.bdayDay ? ' ' + a.bdayDay : ''}` : (a.bdayDay ? 'Day ' + a.bdayDay : ''));
+    add('Nickname', a.nick); add('Grade', a.grade);
+    for (const [k, label] of FAVS) add(label, a[k]);
+    for (const [k, x, y] of TOT) add(`${x} or ${y}`, a[k]);
+    add('Phone', a.phone); add('Email', a.email);
+    for (const [k, label] of MORE) add(label, a[k]);
+    return dl;
+  }
+
+  function draw() {
+    const ul = $('people');
+    ul.textContent = '';
+    for (const name of FAMILY) {
+      const inv = inviteFor(name);
+      const f = inv && forms[inv.code];
+      const li = el('li', { className: 'person' });
+      const row = el('div', { className: 'row' }, el('span', { className: 'pname', textContent: name }));
+      const status = el('span', { className: 'status' + (f ? ' done' : '') });
+      status.textContent = f ? 'Filled out ' + (f.at ? f.at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '') : (inv ? 'Not yet' : 'No link yet');
+      row.append(status);
+      const acts = el('div', { className: 'acts' });
+      if (inv) {
+        const url = linkFor(inv.code);
+        const c = el('button', { type: 'button', className: 'btn ghost', textContent: 'Copy link' });
+        c.addEventListener('click', () => copy(url, c, 'Copy link'));
+        acts.append(c);
+        if (navigator.share) {
+          const s = el('button', { type: 'button', className: 'btn ghost', textContent: 'Text it' });
+          s.addEventListener('click', () => navigator.share({ title: 'Getting to Know You', text: `Hi ${firstName(name)}! Here’s a little getting-to-know-you sheet from Puneeth & Alaina:`, url }).catch(() => {}));
+          acts.append(s);
+        }
+        acts.append(el('a', { className: 'btn ghost', href: url, target: '_blank', rel: 'noopener', textContent: 'Open' }));
+      } else {
+        const mk = el('button', { type: 'button', className: 'btn ghost', textContent: 'Make link' });
+        mk.addEventListener('click', async () => {
+          mk.disabled = true;
+          try { await setDoc(doc(db, 'familyInvites', newCode()), { name, at: serverTimestamp() }); }
+          catch (e) { mk.disabled = false; adminSay('Couldn’t make the link: ' + (e.code || e.message), true); }
+        });
+        acts.append(mk);
+      }
+      row.append(acts);
+      li.append(row);
+      if (f) li.append(el('details', {}, el('summary', { textContent: 'See answers' }), answerList(f.a)));
+      ul.append(li);
+    }
+  }
+
+  $('copyAll').addEventListener('click', e => {
+    const lines = FAMILY.map(n => { const i = inviteFor(n); return i ? `${n}: ${linkFor(i.code)}` : null; }).filter(Boolean);
+    if (!lines.length) { adminSay('No links yet.'); return; }
+    copy(lines.join('\n'), e.currentTarget, 'Copy all links');
+  });
+
+  const onErr = err => { if (isDenied(err)) denied(); else adminSay('Couldn’t load: ' + (err.code || err.message), true); };
+  startGate({
+    onSignedIn() {
+      unsub.forEach(u => u()); unsub = [];
+      unsub.push(onSnapshot(collection(db, 'familyInvites'), snap => {
+        invites = snap.docs.map(d => ({ code: d.id, name: d.data().name, t: d.data().at ? d.data().at.toMillis() : Date.now() }));
+        draw();
+      }, onErr));
+      unsub.push(onSnapshot(collection(db, 'familyForms'), snap => {
+        forms = {};
+        snap.docs.forEach(d => { const x = d.data(); forms[d.id] = { a: x.a || {}, at: x.at && x.at.toDate ? x.at.toDate() : null }; });
+        draw();
+      }, onErr));
+    },
+    onSignedOut() { unsub.forEach(u => u()); unsub = []; }
+  });
+}
+
+/* ---------- Start ---------- */
+code = codeFromUrl();
+if (code) {
+  build();
+  $('form').addEventListener('submit', send);
+  startFamily();
+} else {
+  startAdmin().catch(() => { document.body.dataset.auth = 'out'; });
+}
+window.addEventListener('hashchange', () => { if (codeFromUrl() !== code) location.reload(); });
+</script>
+</body>
+</html>
