@@ -166,7 +166,6 @@ body[data-auth="in"] [data-show="in"],body[data-auth="denied"] [data-show="denie
       <div class="line"><label class="lab" for="bdayMonth">Birthday</label>
         <span class="fill bday"><select id="bdayMonth" data-k="bdayMonth" aria-label="Birthday month"></select><select id="bdayDay" class="day" data-k="bdayDay" aria-label="Birthday day"></select></span></div>
       <div class="line"><label class="lab" for="f_nick">Nickname</label><input id="f_nick" data-k="nick" maxlength="80" autocomplete="off" enterkeyhint="next"></div>
-      <div class="line"><label class="lab" for="f_grade">Grade</label><input id="f_grade" data-k="grade" maxlength="80" autocomplete="off" enterkeyhint="next"></div>
     </div>
     <div class="cols">
       <section aria-labelledby="h-fav">
@@ -190,10 +189,10 @@ body[data-auth="in"] [data-show="in"],body[data-auth="denied"] [data-show="denie
       <div id="more"></div>
     </section>
     <div class="send">
-      <button class="btn" type="submit" id="send">Send to Puneeth &amp; Alaina</button>
+      <button class="btn" type="submit" id="send">Send</button>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
     </div>
-    <p class="privacy">Skip anything you like. Only Puneeth and Alaina can see your answers, and you can come back to this link anytime to change them.</p>
+    <p class="privacy">Skip anything you like, and you can come back to this link anytime to change them.</p>
   </form>
 
   <!-- Puneeth & Alaina: personal links and answers -->
@@ -428,7 +427,7 @@ async function send(e) {
     btn.textContent = 'Saved'; btn.disabled = true;
     say(first ? `Sent! Thank you, ${firstName(person)}. You can come back to this link anytime to change your answers.` : 'Saved your changes.', 'good');
   } catch (err) {
-    btn.disabled = false; btn.textContent = everSaved ? 'Save changes' : 'Send to Puneeth & Alaina';
+    btn.disabled = false; btn.textContent = everSaved ? 'Save changes' : 'Send';
     say('Couldn’t send. Check your connection and try again. Your answers are still here.', 'bad');
   }
 }
@@ -455,7 +454,7 @@ async function startAdmin() {
     const dl = el('dl', { className: 'answers' });
     const add = (label, v) => { if (v) dl.append(el('dt', { textContent: label }), el('dd', { textContent: v })); };
     add('Birthday', a.bdayMonth ? `${MONTHS[a.bdayMonth - 1]}${a.bdayDay ? ' ' + a.bdayDay : ''}` : (a.bdayDay ? 'Day ' + a.bdayDay : ''));
-    add('Nickname', a.nick); add('Grade', a.grade);
+    add('Nickname', a.nick);
     for (const [k, label] of FAVS) add(label, a[k]);
     for (const [k, x, y] of TOT) add(`${x} or ${y}`, a[k]);
     add('Phone', a.phone); add('Email', a.email);
