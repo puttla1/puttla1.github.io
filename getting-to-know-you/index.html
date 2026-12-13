@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);fo
 @media (min-width:760px){.page{padding-top:40px}.paper{border-width:12px;padding:44px 56px 48px}}
 
 /* Script headings */
-.title{font-family:var(--f-script);font-weight:500;font-size:clamp(54px,15vw,112px);line-height:1;text-align:center;margin:0;letter-spacing:.005em}
+.title{font-family:var(--f-script);font-weight:500;font-size:clamp(54px,15vw,112px);line-height:1;text-align:center;margin:0;letter-spacing:.005em;text-wrap:balance}
 .hello{text-align:center;color:var(--muted);margin:14px auto 0;max-width:44ch;font-size:15px}
 @media (min-width:760px){.hello{margin-top:26px;font-size:16px}}
 .hello:empty{display:none}
@@ -210,7 +210,7 @@ body[data-auth="in"] [data-show="in"],body[data-auth="denied"] [data-show="denie
       <h2 class="brush">Alaina’s family</h2>
       <p class="lede">Each person has their own link: only someone with that link can fill in their sheet. Text each one their link.</p>
       <ul class="people" id="people"></ul>
-      <div class="tools"><button class="btn ghost" type="button" id="copyAll">Copy all links</button></div>
+      <div class="tools"><button class="btn ghost" type="button" id="copyAll">Copy all links</button><a class="btn ghost" href="/getting-to-know-you/answers/">Everyone’s answers page</a></div>
       <p class="msg" id="adminMsg" role="status" aria-live="polite"></p>
       <p class="signed">Signed in as <span class="who"></span>. <button class="linkbtn js-signout" type="button">Sign out</button></p>
     </div>

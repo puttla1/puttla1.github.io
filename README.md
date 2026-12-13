@@ -24,6 +24,7 @@ Each page lives in its own folder as `index.html`:
 | `art/index.html` | puneeth-alaina.com/art (paintings to see; sign in to check off) |
 | `url/index.html` | puneeth-alaina.com/url (short links, sign-in to make; each link opens at puneeth-alaina.com/abcd) |
 | `getting-to-know-you/index.html` | puneeth-alaina.com/getting-to-know-you (Alaina’s family fills it in from personal links; sign in to see links and answers) |
+| `getting-to-know-you/answers/index.html` | puneeth-alaina.com/getting-to-know-you/answers (everyone’s answers, behind the family password) |
 
 To add a page: create `new-page-name/index.html` (a complete HTML document) and add a link to it in the root `index.html`.
 
@@ -116,6 +117,12 @@ match /familyForms/{code} {
 ```
 
 To cut off a link, delete its `familyInvites` doc; that person's saved answers stay but can no longer be opened or changed with the old link.
+
+### Everyone's answers (`getting-to-know-you/answers/`)
+
+Everyone's sheets in one place for the family, behind a shared password (Sherman; typed in any case, spaces trimmed). "By person" shows each sheet filled in like the paper; "By question" lists everyone's answer to each question, birthdays in order from today, and This or That picks by side. It reads the sheets live, so changes made through personal links show up on the next load. People who haven't sent theirs are listed as "Still waiting on…". The device remembers the password until "Lock this page".
+
+How it's locked: `familyBoards/{id}` = `{ people: { "<full name>": "<code>" }, at }`, where `id` is the SHA-256 hex of `puneeth-alaina getting-to-know-you board:` plus the lowercased password. The rules only allow reading that doc by its exact id (`allow get: if board.matches('[a-f0-9]{64}')`, no listing), so the password is the way in; the codes in it then read each `familyForms/{code}`. That means anyone with the password can also open the personal links, same as the group text that shared them. To change the password, make a new `familyBoards` doc for the new password's id and delete the old one. A new person (a new invite) needs adding to the `people` map too.
 
 ## Paintings to see (`art/`)
 

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Everyone’s Answers · Getting to Know You</title>
+<meta property="og:title" content="Everyone’s Answers">
+<meta property="og:description" content="The family’s getting-to-know-you sheets, all in one place.">
+<meta name="theme-color" content="#E8EEE9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Birthstone+Bounce:wght@500&family=Oranienbaum&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* Everyone's filled-in "Getting to Know You" sheets, in the same paper style as the form (../index.html). */
+:root{--bg:#E8EEE9;--paper:#FFFFFF;--frame:#C2CFC5;--sage:#BCCABF;--sage-deep:#7E9785;--sage-soft:#EEF3EF;
+  --ink:#161616;--pen:#1F3C6E;--muted:#5E6661;--bad:#B42318;
+  --f-script:"Birthstone Bounce","Brush Script MT",cursive;--f-label:"Oranienbaum","Didot","Bodoni 72",Georgia,serif;
+  --f-body:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 64' preserveAspectRatio='none'%3E%3Cpath fill='%23BCCABF' d='M14 20C70 9 150 12 230 10C262 9 292 8 312 13L304 18L316 22L303 27L315 32L301 37L312 42C276 50 214 50 150 51C100 52 52 55 18 52L26 47L8 43L22 38L6 33L20 28L4 24Z'/%3E%3Cpath d='M40 21H210M84 30H292M30 41H168M204 45H298M120 15H270' stroke='%23fff' stroke-width='1.3' opacity='.55'/%3E%3C/svg%3E");
+  color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+.page{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 10px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.paper{background:var(--paper);border:7px solid var(--frame);border-radius:6px;padding:24px 18px 30px;box-shadow:0 1px 2px rgba(30,50,40,.06),0 12px 30px -18px rgba(30,50,40,.25)}
+@media (min-width:760px){.page{padding-top:40px}.paper{border-width:12px;padding:38px 56px 48px}}
+
+.title{font-family:var(--f-script);font-weight:500;font-size:clamp(46px,13vw,92px);line-height:1;text-align:center;margin:0;text-wrap:balance}
+.brush{position:relative;isolation:isolate;font-family:var(--f-script);font-weight:500;font-size:clamp(36px,9.5vw,50px);line-height:1;margin:30px auto 14px;width:max-content;max-width:100%;padding:4px 18px 8px}
+.brush::before{content:"";position:absolute;z-index:-1;left:-8px;right:-14px;top:30%;bottom:-2px;background:var(--brush) center/100% 100% no-repeat}
+.brush.sub{margin-top:8px}
+@media (min-width:760px){.brush.sub{margin-top:26px}}
+.lab{font-family:var(--f-label);text-transform:uppercase;font-size:19px;letter-spacing:.035em;line-height:1.1;-webkit-text-stroke:.3px currentColor}
+@media (min-width:760px){.lab{font-size:21px}}
+
+/* Password */
+.gate{max-width:360px;margin:6px auto 0;text-align:center}
+.gate p{color:var(--muted);margin:0 0 18px}
+.gate input{display:block;width:100%;font:inherit;font-family:var(--f-body);font-weight:500;font-size:19px;color:var(--pen);text-align:center;background:transparent;
+  border:0;border-bottom:2.5px solid var(--ink);border-radius:0;padding:6px 4px 4px;-webkit-appearance:none;appearance:none}
+.gate input:focus{outline:none;background:var(--sage-soft);border-bottom-color:var(--sage-deep)}
+.btn{font:inherit;font-family:var(--f-body);font-weight:600;font-size:17px;border-radius:999px;padding:13px 26px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff;touch-action:manipulation}
+.btn:hover{background:#2E3B33;border-color:#2E3B33}
+.btn:focus-visible{outline:3px solid var(--sage-deep);outline-offset:3px}
+.btn:disabled{cursor:default;opacity:.6}
+.gate .btn{margin-top:22px;min-width:180px}
+.msg{min-height:22px;margin:12px 0 0;font-size:15px;color:var(--muted)}
+.msg.bad{color:var(--bad)}
+
+/* Toolbar: by person / by question, and the people */
+.bar{display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px 0 6px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:3px;gap:2px}
+.seg button{font:inherit;font-family:var(--f-body);font-weight:600;font-size:14px;border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;touch-action:manipulation}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible,.chip:focus-visible{outline:2px solid var(--sage-deep);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{position:relative;font-family:var(--f-label);text-transform:uppercase;font-size:18px;letter-spacing:.035em;-webkit-text-stroke:.3px currentColor;line-height:1;
+  background:none;border:0;color:var(--ink);padding:11px 14px;border-radius:30px;cursor:pointer;touch-action:manipulation}
+.chip:hover{background:var(--sage-soft)}
+.chip[aria-pressed="true"]{color:var(--pen)}
+.ring{position:absolute;left:-4px;right:-4px;top:0;bottom:0;width:calc(100% + 8px);height:100%;fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;pointer-events:none;overflow:visible;display:none}
+[aria-pressed="true"] > .ring,.picked > .ring{display:block}
+.waiting{text-align:center;font-size:14px;color:var(--muted);margin:2px 0 0}
+.waiting:empty{display:none}
+
+/* One person's sheet, filled in */
+.sheet{margin-top:8px}
+.who{font-family:var(--f-script);font-weight:500;font-size:clamp(52px,14vw,84px);line-height:1;text-align:center;margin:18px 0 4px}
+.line{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 10px;margin:0 0 14px}
+.line > .lab{flex:0 0 auto;white-space:nowrap;padding-bottom:3px}
+.val{flex:1 1 150px;min-width:0;border-bottom:2.5px solid var(--ink);padding:4px 4px 2px;font-weight:500;font-size:17px;color:var(--pen);line-height:1.35;min-height:30px;overflow-wrap:anywhere}
+.val a{color:inherit;text-decoration:none}
+.val a:hover{text-decoration:underline}
+.top{margin-top:22px}
+@media (min-width:760px){
+  .top{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;margin-top:30px}
+  .cols{display:grid;grid-template-columns:1.12fr 1fr;column-gap:52px;align-items:start}
+}
+.tot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:14px;row-gap:6px;max-width:440px;margin:0 auto}
+.tot .or{font-family:var(--f-label);font-size:19px;-webkit-text-stroke:.3px currentColor}
+.word{position:relative;font-family:var(--f-label);text-transform:uppercase;font-size:20px;letter-spacing:.035em;-webkit-text-stroke:.3px currentColor;line-height:1;padding:13px 12px;color:#9AA29C}
+.word.a{justify-self:end}
+.word.b{justify-self:start}
+.word.picked{color:var(--pen)}
+.tot.none .word{color:var(--ink)}
+.under{margin:0 auto 18px;max-width:440px}
+.under .val{text-align:center;display:block}
+.under .lab{display:block;text-align:center;font-size:15px;letter-spacing:.05em;margin-top:5px}
+.more .line{align-items:flex-start}
+.more .line > .lab{padding-top:7px}
+
+/* By question */
+.qs{margin-top:10px}
+.q{border-top:1.5px solid var(--ink);padding:14px 2px 10px}
+.q:last-child{border-bottom:1.5px solid var(--ink)}
+.q h3{margin:0 0 8px}
+.q ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(76px,auto) 1fr;gap:5px 16px}
+.q li{display:contents}
+.q .n{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.035em;font-size:16px;color:var(--muted);padding-top:1px;-webkit-text-stroke:.2px currentColor}
+.q .v{color:var(--pen);font-weight:500;overflow-wrap:anywhere}
+.q .v a{color:inherit;text-decoration:none}
+.q .v.empty{color:#A3ABA5;font-weight:400}
+.q.pair .sides{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.q.pair .side h4{margin:0 0 3px;font-family:var(--f-label);text-transform:uppercase;font-weight:400;letter-spacing:.035em;font-size:17px;-webkit-text-stroke:.3px currentColor}
+.q.pair .side p{margin:0;color:var(--pen);font-weight:500}
+.q.pair .side p.empty{color:#A3ABA5;font-weight:400}
+@media (min-width:760px){.qs{columns:2;column-gap:44px}.q{break-inside:avoid}.q:last-child{border-bottom:0}}
+
+.foot{margin:30px auto 0;text-align:center;font-size:13px;color:var(--muted);max-width:52ch}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+
+[data-view]{display:none}
+body[data-state="gate"] [data-view="gate"],body[data-state="loading"] [data-view="loading"],
+body[data-state="board"] [data-view="board"]{display:block}
+body[data-mode="person"] .only-q,body[data-mode="question"] .only-p{display:none}
+.note{text-align:center;color:var(--muted);margin:30px auto 6px}
+</style>
+<link rel="icon" href="/icons/amp.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/amp-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/amp-180.png">
+</head>
+<body data-state="loading" data-mode="person">
+<main class="page">
+<article class="paper">
+  <h1 class="title">Getting to Know You</h1>
+  <h2 class="brush sub">Everyone’s answers</h2>
+
+  <div data-view="loading"><p class="note">Loading…</p></div>
+
+  <form class="gate" data-view="gate" id="gate" autocomplete="off">
+    <p>Enter the family password to see everyone’s answers.</p>
+    <label class="lab" for="pw" style="display:block;margin-bottom:6px">Password</label>
+    <input id="pw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button class="btn" type="submit" id="go">Open</button>
+    <p class="msg" id="gateMsg" role="status" aria-live="polite"></p>
+  </form>
+
+  <div data-view="board">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Show answers">
+        <button type="button" id="byPerson" aria-pressed="true">By person</button>
+        <button type="button" id="byQuestion" aria-pressed="false">By question</button>
+      </div>
+      <div class="chips only-p" id="chips" role="group" aria-label="Whose answers"></div>
+      <p class="waiting" id="waiting"></p>
+    </div>
+    <div class="only-p" id="sheet" aria-live="polite"></div>
+    <div class="only-q qs" id="questions"></div>
+    <p class="foot">To change your own answers, open your personal link again. <button class="linkbtn" type="button" id="lock">Lock this page</button></p>
+  </div>
+</article>
+<footer>puneeth-alaina.com</footer>
+</main>
+
+<script type="module">
+// How this is locked: Firestore doc familyBoards/{id} holds { people: { "Jana Milam": "<code>", … } }, where id is the
+// SHA-256 of SALT plus the password (trimmed, lowercased). The rules only let someone read that doc by its exact id
+// (no listing), so the password is the way in. The codes then read each person's sheet, familyForms/{code}, live.
+// To change the password: make a new familyBoards doc for the new password and delete the old one (README).
+const KEY = 'AIzaSyC5cboQtAIZw_FyNPccAoyL7UcECDB3FPA';
+const BASE = 'https://firestore.googleapis.com/v1/projects/puneeth-alaina/databases/(default)/documents';
+const SALT = 'puneeth-alaina getting-to-know-you board:';
+const STORE = 'gtky.board';
+const FAMILY = ['Jonathan Milam', 'Jana Milam', 'Cooper Milam', 'Alaina Milam', 'Barbara Griffin', 'Lilly Morrison', 'Puneeth Uttla'];
+const FAVS = [['food', 'Food'], ['color', 'Color'], ['hobby', 'Hobby'], ['store', 'Store'], ['snack', 'Snack'], ['movie', 'Movie'],
+  ['restaurant', 'Restaurant'], ['outdoor', 'Outdoor activity'], ['book', 'Book'], ['drink', 'Drink'], ['scent', 'Scent'], ['treat', 'Treat']];
+const TOT = [['booksMovie', 'Books', 'Movie'], ['sweetSalty', 'Sweet', 'Salty'], ['musicPodcasts', 'Music', 'Podcasts'],
+  ['sunriseSunset', 'Sunrise', 'Sunset'], ['mountainsBeaches', 'Mountains', 'Beaches'], ['nightOutIn', 'Night out', 'Night in'],
+  ['earlyBirdNightOwl', 'Early bird', 'Night owl']];
+const MORE = [['interests', 'My interests'], ['happiest', 'I am happiest when']];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const $ = id => document.getElementById(id);
+const first = n => n.split(' ')[0];
+const slug = n => first(n).toLowerCase();
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+const store = { get() { try { return localStorage.getItem(STORE); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(STORE, v); } catch (e) {} }, clear() { try { localStorage.removeItem(STORE); } catch (e) {} } };
+
+function ring() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'ring'); s.setAttribute('viewBox', '0 0 120 50'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', 'M74 4C34 2 5 11 5 26C5 41 36 47 64 46C97 45 116 37 115 23C114 10 92 4 57 6C45 7 34 9 27 13');
+  s.append(p);
+  return s;
+}
+const birthday = a => a.bdayMonth ? MONTHS[a.bdayMonth - 1] + (a.bdayDay ? ' ' + a.bdayDay : '') : '';
+const telHref = v => 'tel:' + v.replace(/[^\d+]/g, '');
+// 2562951611 or +1 256-295-1611 → (256) 295-1611; anything else is shown as typed
+const prettyPhone = v => { const d = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : v; };
+function contactVal(k, v) {
+  if (!v) return '';
+  if (k === 'phone' && /\d{7,}/.test(v.replace(/\D/g, ''))) return el('a', { href: telHref(v), textContent: prettyPhone(v) });
+  if (k === 'email' && /^[^\s@]+@[^\s@]+$/.test(v)) return el('a', { href: 'mailto:' + v, textContent: v });
+  return v;
+}
+
+/* ---------- Loading ---------- */
+async function boardId(pw) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SALT + pw.trim().toLowerCase()));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function getJson(path) {
+  const r = await fetch(`${BASE}/${path}?key=${KEY}`, { cache: 'no-store' });
+  if (r.status === 404) return null;
+  if (!r.ok) { const e = new Error('Firestore said ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+function answersOf(d) {
+  const f = d && d.fields && d.fields.a && d.fields.a.mapValue && d.fields.a.mapValue.fields || {};
+  const a = {};
+  for (const [k, v] of Object.entries(f)) if (typeof v.stringValue === 'string' && v.stringValue.trim()) a[k] = v.stringValue;
+  return a;
+}
+// Returns null for a wrong password; throws on a network problem.
+async function load(id) {
+  const board = await getJson('familyBoards/' + id);
+  if (!board) return null;
+  const map = board.fields && board.fields.people && board.fields.people.mapValue && board.fields.people.mapValue.fields || {};
+  const names = Object.keys(map).sort((x, y) => (FAMILY.indexOf(x) + 1 || 99) - (FAMILY.indexOf(y) + 1 || 99));
+  return Promise.all(names.map(async name => {
+    const d = await getJson('familyForms/' + map[name].stringValue).catch(() => null);
+    return { name, a: d ? answersOf(d) : null };
+  }));
+}
+
+/* ---------- Showing ---------- */
+let people = [], current = '';
+
+function setMode(m) {
+  document.body.dataset.mode = m;
+  $('byPerson').setAttribute('aria-pressed', m === 'person');
+  $('byQuestion').setAttribute('aria-pressed', m === 'question');
+}
+
+function drawChips() {
+  const chips = $('chips');
+  chips.textContent = '';
+  for (const p of people.filter(p => p.a)) {
+    const b = el('button', { type: 'button', className: 'chip' }, el('span', { textContent: first(p.name) }), ring());
+    b.setAttribute('aria-pressed', slug(p.name) === current);
+    b.addEventListener('click', () => { location.hash = slug(p.name); });
+    chips.append(b);
+  }
+  const missing = people.filter(p => !p.a).map(p => first(p.name));
+  $('waiting').textContent = missing.length ? 'Still waiting on ' + (missing.length > 1 ? missing.slice(0, -1).join(', ') + ' and ' + missing.at(-1) : missing[0]) + '.' : '';
+}
+
+function line(label, value) {
+  return el('div', { className: 'line' }, el('span', { className: 'lab', textContent: label }), el('span', { className: 'val' }, value || ''));
+}
+
+function drawSheet() {
+  const box = $('sheet');
+  box.textContent = '';
+  const p = people.find(x => x.a && slug(x.name) === current);
+  if (!p) return;
+  const a = p.a;
+  const totBox = el('div', { className: 'tot' });
+  for (const [k, x, y] of TOT) {
+    const w = (word, side) => el('span', { className: 'word ' + side + (a[k] === word ? ' picked' : '') }, el('span', { textContent: word }), ring());
+    totBox.append(w(x, 'a'), el('span', { className: 'or', textContent: 'OR', ariaHidden: 'true' }), w(y, 'b'));
+  }
+  if (!TOT.some(([k]) => a[k])) totBox.classList.add('none');
+  const under = (k, label) => el('div', { className: 'under' }, el('span', { className: 'val' }, contactVal(k, a[k])), el('span', { className: 'lab', textContent: label }));
+  box.append(el('div', { className: 'sheet' },
+    el('h2', { className: 'who', textContent: first(p.name) }),
+    el('div', { className: 'top' }, line('Name', p.name), line('Birthday', birthday(a)), line('Nickname', a.nick)),
+    el('div', { className: 'cols' },
+      el('section', {}, el('h3', { className: 'brush', textContent: 'My favorites' }), ...FAVS.map(([k, l]) => line(l, a[k]))),
+      el('div', {},
+        el('section', {}, el('h3', { className: 'brush', textContent: 'This or That' }), totBox),
+        el('section', {}, el('h3', { className: 'brush', textContent: 'Contact' }), under('phone', 'Phone'), under('email', 'Email')))),
+    el('section', { className: 'more' }, el('h3', { className: 'brush', textContent: 'More about Me' }), ...MORE.map(([k, l]) => line(l, a[k])))));
+}
+
+function drawQuestions() {
+  const box = $('questions');
+  box.textContent = '';
+  const done = people.filter(p => p.a);
+  const q = (label, rows) => el('section', { className: 'q' }, el('h3', { className: 'lab', textContent: label }),
+    el('ul', {}, ...rows.map(([n, v]) => el('li', {}, el('span', { className: 'n', textContent: n }), el('span', { className: 'v' + (v ? '' : ' empty') }, v || '—')))));
+  // Birthdays in calendar order, starting from today
+  const today = new Date(), t = (today.getMonth() + 1) * 100 + today.getDate();
+  const bdays = done.filter(p => p.a.bdayMonth).map(p => ({ p, md: p.a.bdayMonth * 100 + (+p.a.bdayDay || 0) }))
+    .sort((x, y) => ((x.md - t + 1300) % 1300) - ((y.md - t + 1300) % 1300));
+  box.append(q('Birthdays', [...bdays.map(({ p }) => [first(p.name), birthday(p.a)]), ...done.filter(p => !p.a.bdayMonth).map(p => [first(p.name), ''])]));
+  box.append(q('Nicknames', done.map(p => [first(p.name), p.a.nick])));
+  for (const [k, l] of FAVS) box.append(q('Favorite ' + l.toLowerCase(), done.map(p => [first(p.name), p.a[k]])));
+  for (const [k, x, y] of TOT) {
+    const side = w => { const ns = done.filter(p => p.a[k] === w).map(p => first(p.name)); return el('div', { className: 'side' }, el('h4', { textContent: w }), el('p', { className: ns.length ? '' : 'empty', textContent: ns.join(', ') || '—' })); };
+    box.append(el('section', { className: 'q pair' }, el('h3', { className: 'lab', textContent: `${x} or ${y}` }), el('div', { className: 'sides' }, side(x), side(y))));
+  }
+  for (const [k, l] of MORE) box.append(q(l, done.map(p => [first(p.name), p.a[k]])));
+  box.append(q('Phone', done.map(p => [first(p.name), contactVal('phone', p.a.phone)])));
+  box.append(q('Email', done.map(p => [first(p.name), contactVal('email', p.a.email)])));
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  const done = people.filter(p => p.a);
+  if (h === 'by-question') { setMode('question'); return; }
+  setMode('person');
+  current = done.some(p => slug(p.name) === h) ? h : (done[0] ? slug(done[0].name) : '');
+  drawChips(); drawSheet();
+}
+
+async function openBoard(id, fromGate) {
+  document.body.dataset.state = fromGate ? 'gate' : 'loading';
+  const res = await load(id);
+  if (!res) return false;
+  people = res;
+  store.set(id);
+  drawQuestions();
+  document.body.dataset.state = 'board';
+  route();
+  return true;
+}
+
+$('gate').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('pw').value;
+  const msg = $('gateMsg');
+  if (!pw.trim()) { $('pw').focus(); return; }
+  $('go').disabled = true; msg.className = 'msg'; msg.textContent = 'Opening…';
+  try {
+    const ok = await openBoard(await boardId(pw), true);
+    if (!ok) { msg.className = 'msg bad'; msg.textContent = 'That’s not the password. Try again.'; $('pw').select(); }
+    else msg.textContent = '';
+  } catch (err) {
+    msg.className = 'msg bad'; msg.textContent = 'Couldn’t check that. Check your connection and try again.';
+  }
+  $('go').disabled = false;
+});
+$('byPerson').addEventListener('click', () => { location.hash = current || ''; if (!current) route(); });
+$('byQuestion').addEventListener('click', () => { location.hash = 'by-question'; });
+$('lock').addEventListener('click', () => { store.clear(); location.hash = ''; location.reload(); });
+window.addEventListener('hashchange', () => { if (document.body.dataset.state === 'board') route(); });
+
+(async () => {
+  const saved = store.get();
+  if (saved) {
+    try { if (await openBoard(saved, false)) return; store.clear(); }
+    catch (e) { /* offline or blocked: ask again below */ }
+  }
+  document.body.dataset.state = 'gate';
+  $('pw').focus({ preventScroll: true });
+})();
+</script>
+</body>
+</html>
