@@ -50,6 +50,7 @@ For a static page that should only open for the approved Google accounts. The re
 - To publish or update a locked page: `node tools/lock-page.mjs path/to/plain.html folder-name`, then commit the new `page.enc.json`. No key or setup link is needed for this.
 - To lock another page: copy the `mexico-vacation/index.html` shell into its folder, change the title and dates, and run the tool.
 - Never commit the plain HTML. The plain pages are kept as Puneeth's private Claude artifacts "Monterrey New Year" and "Udaipur, by way of Istanbul"; edit that, then re-run the tool. Versions of the page from before Nov 2026 are still in this repo's git history.
+- Files next to a locked page are not locked. `mexico-vacation/menus/` holds unofficial English translations of Pangea's menus (PDFs, made from Puneeth's Claude design "Pangea menus in English"), which the trip page links to; anyone with their link can open them, so keep anything private out of that folder.
 
 ## Icons
 
