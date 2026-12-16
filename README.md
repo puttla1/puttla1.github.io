@@ -10,6 +10,7 @@ Each page lives in its own folder as `index.html`:
 | --- | --- |
 | `mexico-vacation/index.html` | puneeth-alaina.com/mexico-vacation (locked: see Locked pages) |
 | `india-trip/index.html` | puneeth-alaina.com/india-trip (locked: see Locked pages) |
+| `greece-trip/index.html` | puneeth-alaina.com/greece-trip (locked, also open to two friends: see Pages shared with friends; unlisted: not linked from the home page) |
 | `thank-you-sticker/index.html` | puneeth-alaina.com/thank-you-sticker |
 | `to-do/index.html` | puneeth-alaina.com/to-do |
 | `grocery-list/index.html` | puneeth-alaina.com/grocery-list |
@@ -41,16 +42,35 @@ To add a page: create `new-page-name/index.html` (a complete HTML document) and 
 
 `to-do/`, `grocery-list/`, `calendar/`, `fitness/`, `wedding-venues/` and `engagement-gifts/` read and write a shared Firestore database (project `puneeth-alaina`) through `shared/firebase.js`. Visitors sign in with Google on every one of these pages (the to-do list included, since Nov 2026); the Firestore security rules decide which accounts can see or edit anything. A page's sign-in screen only hides the page: the rules for its collections (`todo` and `meta` for the to-do list) are what actually keep other people out. The Firebase config in `shared/firebase.js` is public by design. Each browser keeps an on-device copy of the data so lists open instantly and work offline; `shared/firebase.js` wipes that copy (and reloads the page) when a different account signs in on the same browser, and on sign-out, so one account never sees another's data even for a moment.
 
-## Locked pages (`mexico-vacation/`, `india-trip/`)
+## Locked pages (`mexico-vacation/`, `india-trip/`, `greece-trip/`)
 
 For a static page that should only open for the approved Google accounts. The repo is public, so the real page is not committed: the folder holds a small sign-in shell (`index.html`, which calls `bootLocked()` from `shared/locked.js`) and the page itself as an encrypted `page.enc.json`.
 
 - Pages are encrypted to the site's public key, `shared/page-key.pub.json` (ECDH P-256 + AES-GCM, code in `shared/page-crypto.js`). The matching private key is in Firestore at `weekends/page-keys`, a collection the rules already limit to the approved accounts. It got there from a one-time setup link (`/mexico-vacation/#k=…`): the first signed-in open with that link saved it. It is not stored anywhere else.
-- `shared/locked.js` reads that key with one plain request to Firestore's REST API (signed in as the visitor, so the rules still apply) and only falls back to the regular Firestore client if that fails. The regular client shares its connection and on-device copy with the site's other open tabs and could leave a locked page stuck on "Opening…". After 8 seconds the page shows what it's waiting on and a Try again button. The shells import it as `locked.js?v=2`; bump the number when changing it so browsers don't keep a cached copy.
+- `shared/locked.js` reads that key with one plain request to Firestore's REST API (signed in as the visitor, so the rules still apply) and only falls back to the regular Firestore client if that fails. The regular client shares its connection and on-device copy with the site's other open tabs and could leave a locked page stuck on "Opening…". After 8 seconds the page shows what it's waiting on and a Try again button. The shells import it as `locked.js?v=3`; bump the number when changing it so browsers don't keep a cached copy.
 - To publish or update a locked page: `node tools/lock-page.mjs path/to/plain.html folder-name`, then commit the new `page.enc.json`. No key or setup link is needed for this.
 - To lock another page: copy the `mexico-vacation/index.html` shell into its folder, change the title and dates, and run the tool.
-- Never commit the plain HTML. The plain pages are kept as Puneeth's private Claude artifacts "Monterrey New Year" and "Udaipur, by way of Istanbul"; edit that, then re-run the tool. Versions of the page from before Nov 2026 are still in this repo's git history.
+- Never commit the plain HTML. The plain pages are kept as Puneeth's private Claude artifacts "Monterrey New Year", "Udaipur, by way of Istanbul" and "Greece & Copenhagen Trip (v18)"; edit that, then re-run the tool. Versions of the page from before Nov 2026 are still in this repo's git history.
 - Files next to a locked page are not locked. `mexico-vacation/menus/` holds unofficial English translations of Pangea's menus (PDFs, made from Puneeth's Claude design "Pangea menus in English"), which the trip page links to; anyone with their link can open them, so keep anything private out of that folder.
+
+## Pages shared with friends (`greece-trip/`)
+
+A locked page that a few people besides the approved accounts can open. `greece-trip/` is the June 2026 Greece & Copenhagen itinerary (v18 from June 12, 2026, first hosted on puneeth-alaina-greece.com), shared with Newton and Ambika in Dec 2026. Its links to that old site's booking, ticket and menu pages, and to the Dulles → Athens guide, were taken out, since that site is behind a login.
+
+- The shell calls `bootLocked({ share: 'greece-trip' })`. Puneeth and Alaina open it with the site key as usual. Anyone else reads `pageAccess/greece-trip` = `{ k, who, at }`: `k` is that page's own AES key (`pageSecret()` in `shared/page-crypto.js`), which opens only this `page.enc.json` and reveals nothing about the site key; `who` is the guests' emails, lowercase. The emails live only in Firestore, not in this public repo.
+- To add or remove a guest, edit `who` in that doc (Firebase console, or the claude-helper service account).
+- Locking the page again changes `k`. Guests then see "This page was just updated" until Puneeth or Alaina opens it once, which saves the new `k` (`syncShare` in `shared/locked.js`). With the service account, set it right away instead: `k = pageSecret(box, pub, d)` with `d` from `weekends/page-keys`.
+- To share another locked page: give its shell `share: '<folder>'`, then make `pageAccess/<folder>` with `k` and `who`.
+
+The Firestore rules have this block (above the approved-accounts catch-all, which is what lets Puneeth and Alaina make and change these docs):
+
+```
+match /pageAccess/{page} {
+  allow get: if request.auth != null
+    && request.auth.token.email_verified == true
+    && request.auth.token.email.lower() in resource.data.who;
+}
+```
 
 ## Icons
 

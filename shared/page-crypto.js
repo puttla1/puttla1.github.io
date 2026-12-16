@@ -23,6 +23,22 @@ export async function lockPage(html, pub) {
   return { v: 1, epk: { x: epk.x, y: epk.y }, iv: b64u.enc(iv), ct: b64u.enc(ct) };
 }
 
+// The AES key of one locked page (base64url), worked out with the site's private key. It opens only that
+// page.enc.json and reveals nothing about the site key, so it can be given to people allowed to see just
+// that page (see README: Pages shared with friends). It changes every time the page is locked again.
+export async function pageSecret(box, pub, d) {
+  const priv = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y, d }, EC, false, ['deriveBits']);
+  const ephPub = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: box.epk.x, y: box.epk.y }, EC, false, []);
+  return b64u.enc(await subtle.deriveBits({ name: 'ECDH', public: ephPub }, priv, 256));
+}
+
+// Opens a page with its own key from pageSecret(). Throws if the key is wrong or the page was locked again.
+export async function unlockPageWithSecret(box, k) {
+  const key = await subtle.importKey('raw', b64u.dec(k), { name: 'AES-GCM' }, false, ['decrypt']);
+  const plain = await subtle.decrypt({ name: 'AES-GCM', iv: b64u.dec(box.iv) }, key, b64u.dec(box.ct));
+  return new TextDecoder().decode(plain);
+}
+
 // d: the private key's secret value (base64url). Throws if the key is wrong or the file was altered.
 export async function unlockPage(box, pub, d) {
   const priv = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y, d }, EC, false, ['deriveKey']);
