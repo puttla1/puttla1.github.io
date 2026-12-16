@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Metaxi Mas | Menu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,300;0,400;1,300&display=swap');
+  
+  body {
+    font-family: 'Lato', sans-serif;
+    background-color: #fcfbf9;
+    color: #333;
+    margin: 0;
+    padding: 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  .menu-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 60px 80px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    border: 1px solid #eadecb;
+  }
+  
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 1px solid #8b2626;
+    padding-bottom: 25px;
+  }
+  
+  h1 {
+    font-family: 'Cinzel', serif;
+    color: #8b2626;
+    font-size: 3.5em;
+    margin: 0;
+    letter-spacing: 3px;
+  }
+  
+  .subtitle {
+    font-size: 1.1em;
+    color: #666;
+    font-style: italic;
+    margin-top: 12px;
+    letter-spacing: 1px;
+  }
+  
+  .section-title {
+    font-family: 'Cinzel', serif;
+    color: #2c2c2c;
+    font-size: 1.6em;
+    margin-top: 45px;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+  
+  .menu-item {
+    margin-bottom: 22px;
+    page-break-inside: avoid;
+  }
+  
+  .menu-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px dotted #ccc;
+    margin-bottom: 6px;
+  }
+  
+  .item-name {
+    font-weight: 600;
+    font-size: 1.1em;
+    color: #8b2626;
+    background: #fff;
+    padding-right: 12px;
+    position: relative;
+    top: 5px;
+  }
+  
+  .item-price {
+    font-weight: 600;
+    background: #fff;
+    padding-left: 12px;
+    color: #2c2c2c;
+    position: relative;
+    top: 5px;
+  }
+  
+  .item-desc {
+    font-size: 0.95em;
+    color: #666;
+    font-style: italic;
+    line-height: 1.5;
+    padding-right: 40px;
+  }
+  
+  .print-btn {
+    display: block;
+    width: 220px;
+    margin: 0 auto 30px;
+    padding: 12px 20px;
+    background: #8b2626;
+    color: #fff;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: background 0.3s;
+  }
+  
+  .print-btn:hover {
+    background: #6b1d1d;
+  }
+
+  /* Ensures the PDF prints cleanly without the button or background colors bleeding */
+  @media print {
+    .print-btn { display: none; }
+    body { background-color: #fff; padding: 0; }
+    .menu-container { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+    @page { margin: 1.5cm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-container">
+  <div class="header">
+    <h1>Metaxi Mas</h1>
+    <div class="subtitle">Exo Gonia, Santorini | Authentic Cretan & Santorinian Cuisine</div>
+  </div>
+
+  <div class="section-title">Appetizers & Salads</div>
+  
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Oven-Baked Asparagus</span><span class="item-price">€9.50</span></div>
+    <div class="item-desc">Crunchy asparagus baked smoking hot in a bed of Naxian graviera cheese and fresh tarragon.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Cretan Apaki</span><span class="item-price">€7.50</span></div>
+    <div class="item-desc">Smoked pork served on pita bread, topped with melted cheese, Santorini tomatoes, and local olive oil.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Kadaifi Stuffed with Cheese</span><span class="item-price">€9.00</span></div>
+    <div class="item-desc">Crispy shredded phyllo pastry stuffed with local cheese, served with a sweet berry compote.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Fresh Beetroot Salad</span><span class="item-price">€7.50</span></div>
+    <div class="item-desc">Rocket, famous Santorini cherry tomatoes, feta cubes, walnuts, and a balsamic fig vinaigrette.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Pomegranate Salad</span><span class="item-price">€9.50</span></div>
+    <div class="item-desc">Red and green leaf lettuce, spinach, dill, orange, parmesan, walnuts, and balsamic honey.</div>
+  </div>
+
+  <div class="section-title">Fresh Seafood</div>
+
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Grilled Octopus</span><span class="item-price">€14.50</span></div>
+    <div class="item-desc">Seasoned with fresh oregano, balsamic, and Cretan olive oil. Served with Santorinian fava and capers.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Seafood Giouvetsi</span><span class="item-price">€12.50</span></div>
+    <div class="item-desc">Orzo pasta slowly cooked with fresh shrimps and mussels, garnished with Kozani saffron and shrimp oil.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Shrimps Saganaki</span><span class="item-price">€15.00</span></div>
+    <div class="item-desc">Fresh shrimp finished with anise-flavored ouzo, fresh tomato sauce, fennel, and crumbled feta cheese.</div>
+  </div>
+
+  <div class="section-title">Meat Specialties</div>
+
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Roasted Lamb Shank</span><span class="item-price">€16.00</span></div>
+    <div class="item-desc">Slow-roasted and served with white aubergines, Santorini cherry tomatoes, and feta cheese, flavored with basil.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Lamb with Yogurt Sauce</span><span class="item-price">€14.00</span></div>
+    <div class="item-desc">Braised lamb flavored with spearmint and coriander, accompanied by an aromatic bulgur pilaf.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Grilled Beef Fillet with Vinsanto</span><span class="item-price">€18.00</span></div>
+    <div class="item-desc">Served with fresh mushrooms, asparagus, and baby potatoes sautéed with fresh thyme and Vinsanto wine sauce.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Cretan Krasotigania Pork</span><span class="item-price">€11.00</span></div>
+    <div class="item-desc">Sautéed pork morsels de-glazed and finished with Assyrtiko Santorini wine.</div>
+  </div>
+  
+  <div class="section-title">Desserts</div>
+  
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Galaktoboureko</span><span class="item-price">€7.00</span></div>
+    <div class="item-desc">A traditional Greek dessert made with semolina custard and layers of crisp, buttered phyllo pastry.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">VinSanto Chocolate Cake</span><span class="item-price">€8.00</span></div>
+    <div class="item-desc">Rich chocolate cake made with local dessert wine and topped with traditional Kaimaki ice cream.</div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Cantina Sifnos | Menu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;500&display=swap');
+  
+  :root {
+    --bg-color: #EBE8E3; /* Raw stone/clay */
+    --text-main: #181818; /* Stark charcoal */
+    --text-muted: #5a5a5a;
+    --accent: #3a3a3a;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  .menu-container {
+    max-width: 750px;
+    margin: 0 auto;
+    background: transparent;
+    padding: 40px 60px;
+  }
+  
+  .header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+  
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 3rem;
+    letter-spacing: -1.5px;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  
+  .subtitle {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 15px;
+  }
+
+  .season-note {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-style: italic;
+  }
+  
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--text-main);
+    margin-top: 50px;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1.5px solid var(--text-main);
+    padding-bottom: 8px;
+  }
+  
+  .menu-item {
+    margin-bottom: 24px;
+    page-break-inside: avoid;
+  }
+  
+  .menu-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  
+  .item-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  
+  .item-price {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  
+  .item-desc {
+    font-weight: 300;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 85%;
+  }
+  
+  .print-btn {
+    display: block;
+    width: 200px;
+    margin: 0 auto 30px;
+    padding: 12px 20px;
+    background: var(--text-main);
+    color: var(--bg-color);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: opacity 0.2s;
+  }
+  
+  .print-btn:hover {
+    opacity: 0.8;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 60px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  @media print {
+    .print-btn { display: none; }
+    body { background-color: #EBE8E3; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .menu-container { padding: 20px 40px; }
+    @page { margin: 1cm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-container">
+  <div class="header">
+    <h1>Cantina</h1>
+    <div class="subtitle">Seralia Bay, Sifnos</div>
+    <div class="season-note">*Representative menu showcasing the 2024 season. Dishes change daily based on local catch and zero-waste foraging.</div>
+  </div>
+
+  <div class="section-title">Raw & Cured</div>
+  
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Sourdough & Herb Oil</span><span class="item-price">€6</span></div>
+    <div class="item-desc">Wood-fired sourdough bread served with cold-pressed Antiparos organic olive oil scented with wild island herbs.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">White Tarama</span><span class="item-price">€12</span></div>
+    <div class="item-desc">Silky white fish roe dip whipped with lemon, topped with smoked sardine eggs.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Sea Bream Carpaccio</span><span class="item-price">€22</span></div>
+    <div class="item-desc">Thinly sliced raw bream, fresh sea urchin, and a bright basil gremolata.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Marinated Longfin Tuna</span><span class="item-price">€24</span></div>
+    <div class="item-desc">Our version of Greek ceviche. Tuna cured in Greek salad juice, fermented tomato, cucumber, homemade vinegar, and samphire.</div>
+  </div>
+
+  <div class="section-title">Earth & Vegetables</div>
+
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Chickpea Panisse</span><span class="item-price">€16</span></div>
+    <div class="item-desc">Crispy chickpea fritters served with smoked seaweed and homemade pumpkin ketchup.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Fava Bean Crepe</span><span class="item-price">€15</span></div>
+    <div class="item-desc">Savory crepe filled with wild greens, xynomyzithra cheese, smoked beetroots, and pickled caper leaves.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Smoked Aubergine</span><span class="item-price">€14</span></div>
+    <div class="item-desc">Charred whole eggplant pulled and mixed with fresh island herbs and house pickles.</div>
+  </div>
+
+  <div class="section-title">Sea & Fire</div>
+
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Grilled Calamari</span><span class="item-price">€24</span></div>
+    <div class="item-desc">Flash-cooked in a cast iron skillet over open flame, served with white beans and lemon.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Charcoal Parrot Fish</span><span class="item-price">€32</span></div>
+    <div class="item-desc">Whole local catch, expertly blistered over charcoal, finished with sea salt and a light ladolemono sauce.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Braised Mutton</span><span class="item-price">€28</span></div>
+    <div class="item-desc">Fork-tender sauteed mutton served with handmade couscous from Limnos and aged Sifnos manouri cheese.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Beef Cheeks Pasticcio</span><span class="item-price">€26</span></div>
+    <div class="item-desc">A refined take on the classic. Slow-braised beef cheeks pulled through handmade pasta.</div>
+  </div>
+  
+  <div class="section-title">Sweets</div>
+  
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Bread Ice Cream</span><span class="item-price">€12</span></div>
+    <div class="item-desc">Our signature dessert. Sourdough-infused ice cream, burnt butter, and seasonal fruit jam.</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item-header"><span class="item-name">Mango Rice Pudding</span><span class="item-price">€11</span></div>
+    <div class="item-desc">Velvety cream topped with scattered puffy rice, choco pops, and a tapioca biscuit.</div>
+  </div>
+
+  <div class="footer-note">
+    Cantina operates on a philosophy of sustainability and minimal waste.
+  </div>
+</div>
+
+</body>
+</html>

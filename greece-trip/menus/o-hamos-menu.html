@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>O! Hamos! | Menu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap');
+  
+  body {
+    background-color: #d1cfc9;
+    margin: 0;
+    padding: 40px;
+    font-family: 'Caveat', cursive;
+    color: #1a1e24; /* Dark ink color */
+  }
+  
+  .notebook-container {
+    max-width: 750px;
+    margin: 0 auto;
+    background-color: #fdfbf7; /* Off-white paper */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 40px;
+    
+    /* The ruled notebook lines */
+    background-image: repeating-linear-gradient(
+      transparent, 
+      transparent 31px, 
+      #b0c4de 31px, 
+      #b0c4de 32px
+    );
+    background-position: 0 40px; /* Start lines a bit down */
+  }
+  
+  /* The red margin line on the left */
+  .notebook-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 80px;
+    width: 2px;
+    background-color: #e5a5a5;
+    z-index: 1;
+  }
+  
+  .content {
+    position: relative;
+    z-index: 2;
+    padding-left: 100px; /* Push text right of the red line */
+    padding-right: 40px;
+    padding-top: 60px;
+  }
+  
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-right: 60px; /* Offset the left padding slightly */
+  }
+  
+  h1 {
+    font-size: 3.5em;
+    margin: 0 0 10px 0;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  
+  .subtitle {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+  }
+  
+  .section-title {
+    font-size: 1.8em;
+    font-weight: 700;
+    margin-top: 30px;
+    margin-bottom: 10px;
+    text-align: center;
+    padding-right: 60px;
+  }
+  
+  /* Dashed underlines for sections, just like the photos */
+  .section-title span {
+    border-bottom: 2px dashed #1a1e24;
+    padding-bottom: 2px;
+  }
+  
+  .menu-item {
+    margin-bottom: 15px;
+    line-height: 32px; /* Matches the 32px notebook lines! */
+    page-break-inside: avoid;
+    font-size: 1.5em;
+  }
+  
+  .item-title {
+    font-weight: 700;
+    text-decoration: underline;
+    text-transform: uppercase;
+  }
+  
+  .item-desc {
+    font-weight: 500;
+  }
+  
+  .item-price {
+    float: right;
+    font-weight: 700;
+  }
+  
+  .print-btn {
+    display: block;
+    width: 200px;
+    margin: 0 auto 30px;
+    padding: 12px 20px;
+    background: #1a1e24;
+    color: #fff;
+    text-align: center;
+    text-transform: uppercase;
+    border: none;
+    font-family: sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  /* Adjusts the background lines and colors perfectly for PDF export */
+  @media print {
+    .print-btn { display: none; }
+    body { background-color: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .notebook-container { box-shadow: none; max-width: 100%; border-radius: 0; }
+    @page { margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="notebook-container">
+  <div class="content">
+    
+    <div class="header">
+      <h1>O! HAMOS! TAVERN MENU</h1>
+      <h2>in ENGLISH</h2>
+      <div class="subtitle">........ good appetite ........</div>
+    </div>
+
+    <div class="section-title"><span>salads ......... green vegetables</span></div>
+    
+    <div class="menu-item">
+      - <span class="item-title">"O! Hamos!" Greek Salad</span> : fresh cut tomatoes, cucumber, pepper, onion, olives, capers, olive oil and fresh goat's milk cheese <span class="item-price">€ 6,80</span>
+    </div>
+    <div class="menu-item">
+      - <span class="item-title">Old Stylish Salad</span> : small pieces of tomato, onion, cucumber with groats, fresh herbs and fresh yogurt sauce <span class="item-price">€ 7,60</span>
+    </div>
+
+    <div class="section-title"><span>........ delicacies ........</span></div>
+    
+    <div class="menu-item">
+      - <span class="item-title">Grandmother's Cheese Pies</span> : grandmother's small pies stuffed with Milos local cheese, onion, pepper - fried in olive oil <span class="item-price">€ 7,00</span>
+    </div>
+    <div class="menu-item">
+      - <span class="item-title">Married Chickpeas</span> : chickpeas in the pot married with cumin, onion, garlic, curry, pepper, red pepper, groat, tomato, turmeric, topped with tahini and lemon, accompanied with yoghurt <span class="item-price">€ 9,00</span>
+    </div>
+    <div class="menu-item">
+      - <span class="item-title">Grandpa's Snack</span> : fried goat's offal with onion and eggs <span class="item-price">€ 9,20</span>
+    </div>
+
+    <div class="section-title"><span>........ oven baked mains ........</span></div>
+    
+    <div class="menu-item">
+      - <span class="item-title">Arnaki Sourtoukiko</span> : baked lamb, wrapped in baking paper with fresh onions, dill and melted white cheese <span class="item-price">€ 11,20</span>
+    </div>
+    <div class="menu-item">
+      - <span class="item-title">Gourounopoulo Petimezato</span> : piglet baked in baking paper with molasses and mustard <span class="item-price">€ 11,40</span>
+    </div>
+    <div class="menu-item">
+      - <span class="item-title">Kleftiko</span> : pork cubes cooked in a clay with Milos cheeses, carrots and onions <span class="item-price">€ 9,80</span>
+    </div>
+    <div class="menu-item">
+      - <span class="item-title">Melitzanokotopoulo sto pilino</span> : baked aubergine stuffed with cubes of chicken, cheese, onions, mint flavour and sauce of yogurt and mustard <span class="item-price">€ 9,60</span>
+    </div>
+
+    <div class="section-title"><span>........ something sweet ........</span></div>
+    
+    <div class="menu-item">
+      - <span class="item-title">Portokalogliko</span> : baked mixture of eggs, and filo dough, orange juice, grated orange and pieces of chocolate <span class="item-price">€ 5,60</span>
+    </div>
+    <div class="menu-item">
+      - <span class="item-title">Pehnidiara Tourta</span> : chocolate cake stuffed with cookies vanilla <span class="item-price">€ 5,60</span>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
