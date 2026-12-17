@@ -207,6 +207,11 @@ footer{padding:48px 0 64px;color:var(--muted);font-size:13px}
 .tag{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--accent-soft);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
 .tag.past{background:var(--sunk);color:var(--muted)}
 .wlist h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:28px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+/* Private weekends (only on the device that opened their link) */
+.wlist.mine{margin-bottom:0}
+#mine:not(:empty)+#list .wlist{margin-top:0;border-top:0}
+.tag.private{background:var(--p-soft);color:var(--p)}
+
 @media (max-width:480px){
   .tl li{grid-template-columns:54px 26px minmax(0,1fr)}
   .wlist .dt{font-size:24px}

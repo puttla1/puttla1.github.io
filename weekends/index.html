@@ -34,6 +34,7 @@
     <h1>Weekends</h1>
     <p class="summary">A plan for each weekend: timetable, checklist, directions. Tap one to follow along.</p>
     <p class="err" id="err" role="alert"></p>
+    <div id="mine"></div>
     <div id="list"></div>
   </div>
   <footer class="wrap"><button class="btn small ghost js-signout" type="button">Sign out</button> <span class="who"></span></footer>
@@ -41,6 +42,11 @@
 <script type="module">
 import { bootHub } from '/weekends/weekend.js';
 bootHub();
+</script>
+<script type="module">
+// Separate script so the list still works if this one fails: private weekends opened on this device.
+import { listPrivate } from '/weekends/private.js';
+listPrivate();
 </script>
 </body>
 </html>
